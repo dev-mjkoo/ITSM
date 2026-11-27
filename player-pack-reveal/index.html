@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#0046ff">
   <meta name="description" content="신한DS와 신한은행 구성원을 균형 있게 나누는 선수 소개 드래프트">
   <title>STRIKE — 신한 Team Draft</title>
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
-  <main class="experience setup" id="experience">
+  <main class="experience setup" id="experience" data-mode="draft">
     <div class="ambient" aria-hidden="true">
       <div class="stadium-lights"></div>
       <div class="haze haze-a"></div>
@@ -22,7 +22,7 @@
     <header class="topbar">
       <a class="brand" href="#" aria-label="STRIKE 홈">
         <span class="brand-mark">S</span>
-        <span>STRIKE<span class="brand-dot">.</span></span>
+        <span id="brandName">STRIKE<span class="brand-dot">.</span></span>
       </a>
       <div class="top-actions">
         <button class="icon-button" id="soundToggle" type="button" aria-label="사운드 켜기" aria-pressed="false">
@@ -45,6 +45,14 @@
           <p>TEAM DRAFT SETUP</p>
           <h2 id="setupTitle">선수 명단 준비</h2>
           <span>참가 선수를 고르고, 필요하면 현장에서 바로 추가할 수 있습니다.</span>
+        </div>
+        <div class="mode-picker" role="group" aria-label="진행 콘셉트 선택">
+          <button class="mode-option active" id="modeDraft" type="button" aria-pressed="true">
+            <span>MODE A</span><b>선수 드래프트</b><small>카드 공개 · A/B팀 배정</small>
+          </button>
+          <button class="mode-option" id="modeAirport" type="button" aria-pressed="false">
+            <span>MODE B</span><b>출국 게이트</b><small>보딩패스 공개 · Gate A/B 탑승</small>
+          </button>
         </div>
         <div class="team-names" aria-label="팀 구성">
           <strong>A팀</strong><span>VS</span><strong>B팀</strong>
@@ -146,7 +154,7 @@
       </div>
 
       <section class="final-board" aria-labelledby="finalTitle">
-        <p>TEAM DRAFT COMPLETE</p>
+        <p id="finalKicker">TEAM DRAFT COMPLETE</p>
         <h2 id="finalTitle">라인업 완성</h2>
         <div class="final-teams">
           <article><span>TEAM A</span><h3 id="finalATitle">A팀</h3><ol id="finalAList"></ol></article>
@@ -165,6 +173,6 @@
 
     <button class="skip-button" id="skipButton" type="button">건너뛰기 <kbd>ESC</kbd></button>
   </main>
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>

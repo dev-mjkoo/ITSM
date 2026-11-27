@@ -35,6 +35,7 @@ let roster = [];
 let teamATarget = 0;
 let teamBTarget = 0;
 const rosterStorageKey = 'strike-draft-roster-v1';
+const modeStorageKey = 'strike-experience-mode-v1';
 
 const imageReady = new Map(baseRoster.map((player) => {
   const image = new Image();
@@ -93,6 +94,45 @@ let rosterTimer;
 let audioCtx;
 let soundEnabled = false;
 let added = false;
+let experienceMode = localStorage.getItem(modeStorageKey) === 'airport' ? 'airport' : 'draft';
+
+const modeCopy = {
+  draft: {
+    brand: 'STRIKE', eyebrow: 'TEAM DRAFT · PLAYER INTRO', intro: '선수', sub: '한 명씩 무대에 오르고, 팀이 완성됩니다.',
+    setupKicker: 'TEAM DRAFT SETUP', start: '균형 랜덤 드래프트 시작', first: '첫 선수 공개', next: '다음 선수 공개', assign: '팀 배정 공개',
+    pending: 'TEAM PENDING', revealed: 'PLAYER REVEALED', item: '선수', sideA: 'A팀', sideB: 'B팀', finalKicker: 'TEAM DRAFT COMPLETE', finalUnit: '라인업 완성', footer: 'DRAFT MODE',
+  },
+  airport: {
+    brand: 'TERMINAL 26', eyebrow: 'DEPARTURE CONTROL · NOW BOARDING', intro: '탑승객', sub: '한 명씩 호출되고, 두 개의 출국 게이트가 열립니다.',
+    setupKicker: 'DEPARTURE MANIFEST', start: '탑승 명단 확정', first: '첫 탑승객 호출', next: '다음 탑승객 호출', assign: '출국 게이트 공개',
+    pending: 'GATE PENDING', revealed: 'BOARDING PASS ISSUED', item: '탑승객', sideA: 'GATE A', sideB: 'GATE B', finalKicker: 'BOARDING COMPLETE', finalUnit: '게이트 탑승 완료', footer: 'DEPARTURE MODE',
+  },
+};
+
+function applyExperienceMode(mode, persist = true) {
+  experienceMode = mode;
+  const copy = modeCopy[mode];
+  root.dataset.mode = mode;
+  if (persist) localStorage.setItem(modeStorageKey, mode);
+  $('modeDraft').classList.toggle('active', mode === 'draft');
+  $('modeAirport').classList.toggle('active', mode === 'airport');
+  $('modeDraft').setAttribute('aria-pressed', String(mode === 'draft'));
+  $('modeAirport').setAttribute('aria-pressed', String(mode === 'airport'));
+  $('brandName').firstChild.textContent = copy.brand;
+  document.querySelector('.eyebrow').textContent = copy.eyebrow;
+  document.querySelector('.intro-sub').textContent = copy.sub;
+  document.querySelector('.setup-head p').textContent = copy.setupKicker;
+  $('finalKicker').textContent = copy.finalKicker;
+  document.querySelector('.team-a-rail>div>span').textContent = mode === 'airport' ? 'DEPARTURE BOARD' : 'TEAM A';
+  document.querySelector('.team-b-rail>div>span').textContent = mode === 'airport' ? 'DEPARTURE BOARD' : 'TEAM B';
+  document.querySelector('.final-teams article:first-child>span').textContent = mode === 'airport' ? 'BOARDING GATE' : 'TEAM A';
+  document.querySelector('.final-teams article:last-child>span').textContent = mode === 'airport' ? 'BOARDING GATE' : 'TEAM B';
+  startButton.textContent = copy.start;
+  if (state === 'setup') {
+    document.querySelector('.team-names strong:first-child').textContent = copy.sideA;
+    document.querySelector('.team-names strong:last-child').textContent = copy.sideB;
+  }
+}
 
 function shuffle(items) {
   const result = [...items];
@@ -297,7 +337,7 @@ function renderRosters() {
 
 function updateSequenceHeading() {
   $('sequenceNumber').textContent = `${currentIndex + 1}번째`;
-  $('sequenceLabel').textContent = '선수';
+  $('sequenceLabel').textContent = modeCopy[experienceMode].item;
 }
 
 function setCurrentPlayer() {
@@ -309,17 +349,17 @@ function setCurrentPlayer() {
   if (athleteSource) $('athleteImage').src = athleteSource;
   $('hintNumber').textContent = number;
   $('hintTeamMark').textContent = '?';
-  $('hintTeamName').textContent = 'TEAM PENDING';
+  $('hintTeamName').textContent = modeCopy[experienceMode].pending;
   $('cardNumber').textContent = number;
   $('cardTeam').textContent = `${currentPlayer.company} · ${currentPlayer.unit}`;
   $('cardPlayer').textContent = currentPlayer.name;
   $('cardPortrait').src = currentPlayer.image;
   $('cardPortrait').alt = `${currentPlayer.name} 프로필`;
-  $('revealKicker').textContent = 'PLAYER REVEALED';
+  $('revealKicker').textContent = modeCopy[experienceMode].revealed;
   $('revealName').textContent = currentPlayer.name;
   $('revealCompany').textContent = currentPlayer.company;
   $('revealUnit').textContent = currentPlayer.unit;
-  $('revealTeam').textContent = 'SPACE를 눌러 팀 배정';
+  $('revealTeam').textContent = experienceMode === 'airport' ? 'SPACE를 눌러 출국 게이트 확인' : 'SPACE를 눌러 팀 배정';
   $('playerCard').setAttribute('aria-label', `${currentPlayer.name} 선수 카드`);
 }
 
@@ -333,20 +373,23 @@ function startDraft() {
   currentIndex = 0;
   updateSequenceHeading();
   setupError.textContent = '';
-  $('teamATitle').textContent = 'A팀';
-  $('teamBTitle').textContent = 'B팀';
-  $('finalATitle').textContent = 'A팀';
-  $('finalBTitle').textContent = 'B팀';
-  $('liveDraftLabel').lastChild.textContent = ` ${teamATarget} : ${teamBTarget} LIVE DRAFT`;
+  const copy = modeCopy[experienceMode];
+  $('teamATitle').textContent = copy.sideA;
+  $('teamBTitle').textContent = copy.sideB;
+  $('finalATitle').textContent = copy.sideA;
+  $('finalBTitle').textContent = copy.sideB;
+  $('liveDraftLabel').lastChild.textContent = experienceMode === 'airport'
+    ? ` ${teamATarget} : ${teamBTarget} NOW BOARDING`
+    : ` ${teamATarget} : ${teamBTarget} LIVE DRAFT`;
   $('cardATarget').textContent = teamATarget;
   $('cardBTarget').textContent = teamBTarget;
-  $('finalTitle').textContent = `${teamATarget} : ${teamBTarget} 라인업 완성`;
-  $('footerDraftMode').textContent = `DRAFT MODE · ${teamATarget}V${teamBTarget}`;
+  $('finalTitle').textContent = `${teamATarget} : ${teamBTarget} ${copy.finalUnit}`;
+  $('footerDraftMode').textContent = `${copy.footer} · ${teamATarget}V${teamBTarget}`;
   renderRosters();
   state = 'idle';
   root.className = 'experience draft-ready';
-  openButton.querySelector('.button-label').textContent = '첫 선수 공개';
-  $('draftProgress').textContent = '클릭할 때마다 한 명씩 공개됩니다';
+  openButton.querySelector('.button-label').textContent = copy.first;
+  $('draftProgress').textContent = experienceMode === 'airport' ? '호출할 때마다 한 명씩 보딩패스가 발급됩니다' : '클릭할 때마다 한 명씩 공개됩니다';
 }
 
 function showPlayerPreview() {
@@ -355,19 +398,19 @@ function showPlayerPreview() {
   state = 'preview';
   root.classList.remove('opening');
   root.classList.add('player-preview');
-  nextButton.textContent = '팀 배정 공개';
-  $('draftProgress').textContent = `${String(currentIndex + 1).padStart(2, '0')}번째 선수 공개 · SPACE를 눌러 팀 배정`;
+  nextButton.textContent = modeCopy[experienceMode].assign;
+  $('draftProgress').textContent = `${String(currentIndex + 1).padStart(2, '0')}번째 ${modeCopy[experienceMode].item} 공개 · SPACE를 눌러 ${experienceMode === 'airport' ? '게이트 확인' : '팀 배정'}`;
 }
 
 function assignTeam() {
   if (state !== 'preview') return;
   state = 'revealing';
   const currentTeam = currentPlayer.assignedTeam;
-  const teamName = `${currentTeam}팀`;
+  const teamName = experienceMode === 'airport' ? `GATE ${currentTeam}` : `${currentTeam}팀`;
   root.classList.toggle('current-team-b', currentTeam === 'B');
   $('hintTeamMark').textContent = currentTeam;
   $('hintTeamName').textContent = teamName;
-  $('revealKicker').textContent = `${currentTeam}팀 선수 배정`;
+  $('revealKicker').textContent = experienceMode === 'airport' ? `NOW BOARDING · ${teamName}` : `${currentTeam}팀 선수 배정`;
   $('revealTeam').textContent = `${teamName} 배정`;
   $('playerCard').setAttribute('aria-label', `${currentPlayer.name}, ${teamName} 배정`);
   root.classList.remove('player-preview');
@@ -382,7 +425,7 @@ function assignTeam() {
     renderRosters();
     state = 'revealed';
     const done = currentIndex === roster.length;
-    nextButton.textContent = done ? '최종 라인업 보기' : '다음 선수 공개';
+    nextButton.textContent = done ? (experienceMode === 'airport' ? '최종 탑승 현황 보기' : '최종 라인업 보기') : modeCopy[experienceMode].next;
     $('draftProgress').textContent = done
       ? `${roster.length}명 공개 완료`
       : `${currentIndex} / ${roster.length} 공개 · ${currentPlayer.assignedTeam}팀`;
@@ -424,8 +467,8 @@ function nextPlayer() {
   state = 'idle';
   root.className = 'experience draft-ready';
   updateSequenceHeading();
-  openButton.querySelector('.button-label').textContent = `${String(currentIndex + 1).padStart(2, '0')}번째 선수 공개`;
-  $('draftProgress').textContent = `${String(currentIndex + 1).padStart(2, '0')}번째 선수 준비 · SPACE를 다시 눌러 공개`;
+  openButton.querySelector('.button-label').textContent = `${String(currentIndex + 1).padStart(2, '0')}번째 ${modeCopy[experienceMode].item} ${experienceMode === 'airport' ? '호출' : '공개'}`;
+  $('draftProgress').textContent = `${String(currentIndex + 1).padStart(2, '0')}번째 ${modeCopy[experienceMode].item} 준비 · SPACE를 다시 눌러 ${experienceMode === 'airport' ? '호출' : '공개'}`;
 }
 
 async function openNextPlayer() {
@@ -453,6 +496,8 @@ function restart() {
 
 startButton.addEventListener('click', startDraft);
 restartButton.addEventListener('click', restart);
+$('modeDraft').addEventListener('click', () => applyExperienceMode('draft'));
+$('modeAirport').addEventListener('click', () => applyExperienceMode('airport'));
 document.querySelector('#selectAll').addEventListener('click', () => {
   rosterChecklist.querySelectorAll('input[type="checkbox"]').forEach((input) => { input.checked = true; });
   persistRosterState();
@@ -505,10 +550,11 @@ window.addEventListener('keydown', (event) => {
 hydrateAddedPlayers();
 renderRosterManager();
 renderRosters();
+applyExperienceMode(experienceMode, false);
 
 startButton.disabled = true;
 startButton.textContent = '선수 사진 불러오는 중';
 allImagesReady.finally(() => {
-  startButton.textContent = '균형 랜덤 드래프트 시작';
+  startButton.textContent = modeCopy[experienceMode].start;
   updateSetupSummary();
 });
