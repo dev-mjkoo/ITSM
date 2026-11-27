@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0046ff">
-  <meta name="description" content="신한DS와 신한은행 구성원 23명을 균형 있게 나누는 12:11 선수 소개 드래프트">
-  <title>STRIKE — 신한 12:11 Team Draft</title>
-  <link rel="stylesheet" href="styles.css?v=12">
+  <meta name="description" content="신한DS와 신한은행 구성원을 균형 있게 나누는 선수 소개 드래프트">
+  <title>STRIKE — 신한 Team Draft</title>
+  <link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
   <main class="experience setup" id="experience">
@@ -29,7 +29,7 @@
           <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5 3a4.5 4.5 0 0 0-2-3.74v7.48A4.5 4.5 0 0 0 16.5 12Zm0-8.1v2.07a7 7 0 0 1 0 12.06v2.07a9 9 0 0 0 0-16.2Z"/></svg>
           <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="m19.6 3.4-1.4-1.4-16.2 16.2 1.4 1.4 5.3-5.3 4.3 3.4v-7.4l2-2v7.4a4.5 4.5 0 0 0 1.5-1.6l1.5 1.5c-.8 1-1.8 1.9-3 2.4v2.1a9 9 0 0 0 4.4-3.1l1.2 1.2 1.4-1.4-2.4-2.4A9.3 9.3 0 0 0 21 12a9 9 0 0 0-4.5-7.8v2.1A7 7 0 0 1 19 12v.3L13 6.3V4.8L8 8.8H4v6h.5L2 17.2 19.6 3.4Z"/></svg>
         </button>
-        <span class="live-pill"><i></i> 12 : 11 LIVE DRAFT</span>
+        <span class="live-pill" id="liveDraftLabel"><i></i> 12 : 11 LIVE DRAFT</span>
       </div>
     </header>
 
@@ -43,17 +43,31 @@
       <section class="setup-panel" aria-labelledby="setupTitle">
         <div class="setup-head">
           <p>TEAM DRAFT SETUP</p>
-          <h2 id="setupTitle">23명의 선수 준비 완료</h2>
-          <span>신한DS·신한은행과 소속 팀·Cell을 최대한 고르게 나눕니다.</span>
+          <h2 id="setupTitle">선수 명단 준비</h2>
+          <span>참가 선수를 고르고, 필요하면 현장에서 바로 추가할 수 있습니다.</span>
         </div>
         <div class="team-names" aria-label="팀 구성">
           <strong>A팀</strong><span>VS</span><strong>B팀</strong>
         </div>
         <div class="roster-summary" aria-label="등록 선수 구성">
-          <div><strong>23</strong><span>등록 선수</span></div>
-          <div><strong>12 + 11</strong><span>A팀 · B팀</span></div>
-          <div><strong>6 + 6</strong><span>팀별 신한DS 구성</span></div>
+          <div><strong id="selectedCount">23</strong><span>선택 선수</span></div>
+          <div><strong id="teamSplit">12 + 11</strong><span>A팀 · B팀</span></div>
+          <div><strong id="companyCount">2</strong><span>참여 회사</span></div>
         </div>
+        <section class="roster-manager" aria-labelledby="rosterManagerTitle">
+          <div class="roster-manager-head">
+            <div><b id="rosterManagerTitle">참가 선수 선택</b><span id="rosterSelectionText">23명 선택</span></div>
+            <div><button id="selectAll" type="button">전체 선택</button><button id="clearAll" type="button">전체 해제</button></div>
+          </div>
+          <div class="roster-checklist" id="rosterChecklist"></div>
+          <form class="add-player-form" id="addPlayerForm">
+            <div><b>선수 추가</b><span>사진은 없어도 됩니다</span></div>
+            <label>이름<input id="newPlayerName" name="name" autocomplete="off" required></label>
+            <label>회사<input id="newPlayerCompany" name="company" autocomplete="organization" required></label>
+            <label>팀 / Cell<input id="newPlayerUnit" name="unit" autocomplete="off" required></label>
+            <button type="submit">+ 추가</button>
+          </form>
+        </section>
         <p class="balance-note"><b>BALANCED RANDOM</b> 실행할 때마다 배정은 달라지지만 회사와 소속 조직의 균형은 유지됩니다.</p>
         <button class="start-draft" id="startDraft" type="button">균형 랜덤 드래프트 시작</button>
         <p class="setup-error" id="setupError"></p>
@@ -98,7 +112,7 @@
             <p id="cardTeam">신한DS · 뱅킹IS팀</p>
             <h2 id="cardPlayer">PLAYER</h2>
             <div class="stats">
-              <span><b>12</b>TEAM</span><span><b>VS</b>LIVE</span><span><b>11</b>TEAM</span>
+              <span><b id="cardATarget">12</b>TEAM</span><span><b>VS</b>LIVE</span><span><b id="cardBTarget">11</b>TEAM</span>
             </div>
           </div>
         </div>
@@ -133,7 +147,7 @@
 
       <section class="final-board" aria-labelledby="finalTitle">
         <p>TEAM DRAFT COMPLETE</p>
-        <h2 id="finalTitle">12 : 11 라인업 완성</h2>
+        <h2 id="finalTitle">라인업 완성</h2>
         <div class="final-teams">
           <article><span>TEAM A</span><h3 id="finalATitle">A팀</h3><ol id="finalAList"></ol></article>
           <b>VS</b>
@@ -146,11 +160,11 @@
     <footer>
       <span>© 2026 STRIKE LABS</span>
       <span class="footer-center">ORIGINAL CONCEPT EXPERIENCE</span>
-      <span>DRAFT MODE · 12V11</span>
+      <span id="footerDraftMode">DRAFT MODE · 12V11</span>
     </footer>
 
     <button class="skip-button" id="skipButton" type="button">건너뛰기 <kbd>ESC</kbd></button>
   </main>
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const roster = [
+const baseRoster = [
   ['윤성은', '신한DS', '뱅킹IS팀'],
   ['김필주', '신한DS', '뱅킹IS팀'],
   ['서지완', '신한DS', '뱅킹IS팀'],
@@ -24,16 +24,19 @@ const roster = [
   ['정영준', '신한은행', '채널 Cell', 'player-24.png'],
 ].map(([name, company, unit, imageFile], index) => ({
   id: index + 1,
+  key: `base-${index + 1}`,
   name,
   company,
   unit,
   image: `assets/players/${imageFile || `player-${String(index + 1).padStart(2, '0')}.png`}`,
 }));
 
-const teamATarget = Math.ceil(roster.length / 2);
-const teamBTarget = Math.floor(roster.length / 2);
+let roster = [];
+let teamATarget = 0;
+let teamBTarget = 0;
+const rosterStorageKey = 'strike-draft-roster-v1';
 
-const imageReady = new Map(roster.map((player) => {
+const imageReady = new Map(baseRoster.map((player) => {
   const image = new Image();
   const ready = new Promise((resolve) => {
     const finish = () => resolve(image);
@@ -75,6 +78,8 @@ const particles = document.querySelector('#particles');
 const startButton = document.querySelector('#startDraft');
 const restartButton = document.querySelector('#restartDraft');
 const setupError = document.querySelector('#setupError');
+const rosterChecklist = document.querySelector('#rosterChecklist');
+const addPlayerForm = document.querySelector('#addPlayerForm');
 const $ = (id) => document.getElementById(id);
 
 let state = 'setup';
@@ -107,12 +112,11 @@ function splitScore(left, right) {
   }, 0);
 }
 
-function balancedCompanySplit(companyPlayers) {
+function balancedCompanySplit(companyPlayers, leftSize) {
   let best;
   let bestScore = Number.POSITIVE_INFINITY;
   for (let attempt = 0; attempt < 1200; attempt += 1) {
     const candidate = shuffle(companyPlayers);
-    const leftSize = Math.ceil(companyPlayers.length / 2);
     const left = candidate.slice(0, leftSize);
     const right = candidate.slice(leftSize);
     const score = splitScore(left, right);
@@ -125,13 +129,106 @@ function balancedCompanySplit(companyPlayers) {
 }
 
 function makeBalancedTeams() {
-  const [dsA, dsB] = balancedCompanySplit(roster.filter((player) => player.company === '신한DS'));
-  const [bankA, bankB] = balancedCompanySplit(roster.filter((player) => player.company === '신한은행'));
-  const assignedA = shuffle([...dsA, ...bankA]).map((player) => ({ ...player, assignedTeam: 'A' }));
-  const assignedB = shuffle([...dsB, ...bankB]).map((player) => ({ ...player, assignedTeam: 'B' }));
+  const companies = [...new Set(roster.map((player) => player.company))];
+  let sideA = [];
+  let sideB = [];
+  shuffle(companies).forEach((company) => {
+    const group = roster.filter((player) => player.company === company);
+    const extraToA = group.length % 2 === 1 && sideA.length <= sideB.length;
+    const leftSize = Math.floor(group.length / 2) + (extraToA ? 1 : 0);
+    const [left, right] = balancedCompanySplit(group, leftSize);
+    sideA.push(...left);
+    sideB.push(...right);
+  });
+  if (sideB.length > sideA.length) [sideA, sideB] = [sideB, sideA];
+  const assignedA = shuffle(sideA).map((player) => ({ ...player, assignedTeam: 'A' }));
+  const assignedB = shuffle(sideB).map((player) => ({ ...player, assignedTeam: 'B' }));
   players = shuffle([...assignedA, ...assignedB]);
   teamA = [];
   teamB = [];
+}
+
+function initialsImage(name) {
+  const label = [...name.trim()].slice(-2).join('') || 'NEW';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1100" viewBox="0 0 900 1100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071d5d"/><stop offset="1" stop-color="#0046ff"/></linearGradient></defs><rect width="900" height="1100" fill="url(#g)"/><circle cx="450" cy="385" r="180" fill="#dce7ff" opacity=".18"/><path d="M130 1080c25-270 145-430 320-430s295 160 320 430" fill="#dce7ff" opacity=".18"/><text x="450" y="535" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-size="132" font-weight="700">${label}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+function savedRosterState() {
+  try { return JSON.parse(localStorage.getItem(rosterStorageKey)) || {}; } catch (_) { return {}; }
+}
+
+function persistRosterState() {
+  const selected = [...rosterChecklist.querySelectorAll('input[type="checkbox"]:checked')].map((input) => input.value);
+  const addedPlayers = baseRoster.filter((player) => player.custom);
+  localStorage.setItem(rosterStorageKey, JSON.stringify({ selected, addedPlayers }));
+}
+
+function updateSetupSummary() {
+  const selectedPlayers = [...rosterChecklist.querySelectorAll('input[type="checkbox"]:checked')]
+    .map((input) => baseRoster.find((player) => player.key === input.value)).filter(Boolean);
+  const total = selectedPlayers.length;
+  $('selectedCount').textContent = total;
+  $('teamSplit').textContent = `${Math.ceil(total / 2)} + ${Math.floor(total / 2)}`;
+  $('companyCount').textContent = new Set(selectedPlayers.map((player) => player.company)).size;
+  $('rosterSelectionText').textContent = `${total}명 선택`;
+  startButton.disabled = total < 2;
+  setupError.textContent = total < 2 ? '드래프트에는 최소 2명이 필요합니다.' : '';
+}
+
+function rosterRow(player, selectedKeys) {
+  const row = document.createElement('label');
+  row.className = 'roster-check';
+  const check = document.createElement('input');
+  check.type = 'checkbox';
+  check.value = player.key;
+  check.checked = selectedKeys.has(player.key);
+  const copy = document.createElement('span');
+  copy.innerHTML = `<b></b><small></small>`;
+  copy.querySelector('b').textContent = player.name;
+  copy.querySelector('small').textContent = `${player.company} · ${player.unit}`;
+  row.append(check, copy);
+  if (player.custom) {
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'remove-player';
+    remove.textContent = '삭제';
+    remove.addEventListener('click', (event) => {
+      event.preventDefault();
+      baseRoster.splice(baseRoster.indexOf(player), 1);
+      renderRosterManager();
+    });
+    row.append(remove);
+  }
+  check.addEventListener('change', () => { persistRosterState(); updateSetupSummary(); });
+  return row;
+}
+
+function renderRosterManager() {
+  const saved = savedRosterState();
+  const selectedKeys = new Set(saved.selected || baseRoster.map((player) => player.key));
+  rosterChecklist.replaceChildren(...baseRoster.map((player) => rosterRow(player, selectedKeys)));
+  persistRosterState();
+  updateSetupSummary();
+}
+
+function hydrateAddedPlayers() {
+  const saved = savedRosterState();
+  (saved.addedPlayers || []).forEach((savedPlayer) => {
+    if (!savedPlayer?.key || baseRoster.some((player) => player.key === savedPlayer.key)) return;
+    baseRoster.push({
+      ...savedPlayer,
+      custom: true,
+      image: initialsImage(savedPlayer.name),
+    });
+  });
+}
+
+function prepareRoster() {
+  const selectedKeys = new Set([...rosterChecklist.querySelectorAll('input:checked')].map((input) => input.value));
+  roster = baseRoster.filter((player) => selectedKeys.has(player.key));
+  teamATarget = Math.ceil(roster.length / 2);
+  teamBTarget = Math.floor(roster.length / 2);
 }
 
 function seedParticles() {
@@ -227,6 +324,11 @@ function setCurrentPlayer() {
 }
 
 function startDraft() {
+  prepareRoster();
+  if (roster.length < 2) {
+    setupError.textContent = '드래프트에는 최소 2명이 필요합니다.';
+    return;
+  }
   makeBalancedTeams();
   currentIndex = 0;
   updateSequenceHeading();
@@ -235,6 +337,11 @@ function startDraft() {
   $('teamBTitle').textContent = 'B팀';
   $('finalATitle').textContent = 'A팀';
   $('finalBTitle').textContent = 'B팀';
+  $('liveDraftLabel').lastChild.textContent = ` ${teamATarget} : ${teamBTarget} LIVE DRAFT`;
+  $('cardATarget').textContent = teamATarget;
+  $('cardBTarget').textContent = teamBTarget;
+  $('finalTitle').textContent = `${teamATarget} : ${teamBTarget} 라인업 완성`;
+  $('footerDraftMode').textContent = `DRAFT MODE · ${teamATarget}V${teamBTarget}`;
   renderRosters();
   state = 'idle';
   root.className = 'experience draft-ready';
@@ -336,8 +443,8 @@ function restart() {
   clearTimeout(rosterTimer);
   state = 'setup';
   root.className = 'experience setup';
-  $('sequenceNumber').textContent = `${roster.length}명의 선수.`;
-  $('sequenceLabel').textContent = '두 개의 팀.';
+  $('sequenceNumber').textContent = '선수 명단을';
+  $('sequenceLabel').textContent = '선택하세요.';
   particles.replaceChildren();
   teamA = [];
   teamB = [];
@@ -346,6 +453,33 @@ function restart() {
 
 startButton.addEventListener('click', startDraft);
 restartButton.addEventListener('click', restart);
+document.querySelector('#selectAll').addEventListener('click', () => {
+  rosterChecklist.querySelectorAll('input[type="checkbox"]').forEach((input) => { input.checked = true; });
+  persistRosterState();
+  updateSetupSummary();
+});
+document.querySelector('#clearAll').addEventListener('click', () => {
+  rosterChecklist.querySelectorAll('input[type="checkbox"]').forEach((input) => { input.checked = false; });
+  persistRosterState();
+  updateSetupSummary();
+});
+addPlayerForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const data = new FormData(addPlayerForm);
+  const name = String(data.get('name') || '').trim();
+  const company = String(data.get('company') || '').trim();
+  const unit = String(data.get('unit') || '').trim();
+  if (!name || !company || !unit) return;
+  const key = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  baseRoster.push({ id: key, key, name, company, unit, image: initialsImage(name), custom: true });
+  const saved = savedRosterState();
+  saved.selected = [...(saved.selected || baseRoster.filter((player) => !player.custom).map((player) => player.key)), key];
+  saved.addedPlayers = baseRoster.filter((player) => player.custom);
+  localStorage.setItem(rosterStorageKey, JSON.stringify(saved));
+  addPlayerForm.reset();
+  renderRosterManager();
+  rosterChecklist.lastElementChild?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
 openButton.addEventListener('click', openPlayer);
 nextButton.addEventListener('click', () => {
   if (state === 'preview') assignTeam();
@@ -368,11 +502,13 @@ window.addEventListener('keydown', (event) => {
   if (event.code === 'Escape' && state === 'opening') showPlayerPreview();
 });
 
+hydrateAddedPlayers();
+renderRosterManager();
 renderRosters();
 
 startButton.disabled = true;
 startButton.textContent = '선수 사진 불러오는 중';
 allImagesReady.finally(() => {
-  startButton.disabled = false;
   startButton.textContent = '균형 랜덤 드래프트 시작';
+  updateSetupSummary();
 });
