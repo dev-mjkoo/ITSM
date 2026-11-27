@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0046ff">
+  <meta name="description" content="신한DS와 신한은행 구성원 23명을 균형 있게 나누는 12:11 선수 소개 드래프트">
+  <title>STRIKE — 신한 12:11 Team Draft</title>
+  <link rel="stylesheet" href="styles.css?v=12">
+</head>
+<body>
+  <main class="experience setup" id="experience">
+    <div class="ambient" aria-hidden="true">
+      <div class="stadium-lights"></div>
+      <div class="haze haze-a"></div>
+      <div class="haze haze-b"></div>
+      <div class="pitch-lines"></div>
+      <div class="particles" id="particles"></div>
+      <div class="flash"></div>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="STRIKE 홈">
+        <span class="brand-mark">S</span>
+        <span>STRIKE<span class="brand-dot">.</span></span>
+      </a>
+      <div class="top-actions">
+        <button class="icon-button" id="soundToggle" type="button" aria-label="사운드 켜기" aria-pressed="false">
+          <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5 3a4.5 4.5 0 0 0-2-3.74v7.48A4.5 4.5 0 0 0 16.5 12Zm0-8.1v2.07a7 7 0 0 1 0 12.06v2.07a9 9 0 0 0 0-16.2Z"/></svg>
+          <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="m19.6 3.4-1.4-1.4-16.2 16.2 1.4 1.4 5.3-5.3 4.3 3.4v-7.4l2-2v7.4a4.5 4.5 0 0 0 1.5-1.6l1.5 1.5c-.8 1-1.8 1.9-3 2.4v2.1a9 9 0 0 0 4.4-3.1l1.2 1.2 1.4-1.4-2.4-2.4A9.3 9.3 0 0 0 21 12a9 9 0 0 0-4.5-7.8v2.1A7 7 0 0 1 19 12v.3L13 6.3V4.8L8 8.8H4v6h.5L2 17.2 19.6 3.4Z"/></svg>
+        </button>
+        <span class="live-pill"><i></i> 12 : 11 LIVE DRAFT</span>
+      </div>
+    </header>
+
+    <section class="stage" aria-live="polite">
+      <div class="intro-copy">
+        <p class="eyebrow">12 : 11 TEAM DRAFT · PLAYER INTRO</p>
+        <h1><span id="sequenceNumber">23명의 선수.</span><br><em id="sequenceLabel">두 개의 팀.</em></h1>
+        <p class="intro-sub">한 명씩 무대에 오르고, 팀이 완성됩니다.</p>
+      </div>
+
+      <section class="setup-panel" aria-labelledby="setupTitle">
+        <div class="setup-head">
+          <p>TEAM DRAFT SETUP</p>
+          <h2 id="setupTitle">23명의 선수 준비 완료</h2>
+          <span>신한DS·신한은행과 소속 팀·Cell을 최대한 고르게 나눕니다.</span>
+        </div>
+        <div class="team-names" aria-label="팀 구성">
+          <strong>A팀</strong><span>VS</span><strong>B팀</strong>
+        </div>
+        <div class="roster-summary" aria-label="등록 선수 구성">
+          <div><strong>23</strong><span>등록 선수</span></div>
+          <div><strong>12 + 11</strong><span>A팀 · B팀</span></div>
+          <div><strong>6 + 6</strong><span>팀별 신한DS 구성</span></div>
+        </div>
+        <p class="balance-note"><b>BALANCED RANDOM</b> 실행할 때마다 배정은 달라지지만 회사와 소속 조직의 균형은 유지됩니다.</p>
+        <button class="start-draft" id="startDraft" type="button">균형 랜덤 드래프트 시작</button>
+        <p class="setup-error" id="setupError"></p>
+      </section>
+
+      <aside class="team-rail team-a-rail" aria-label="A팀 명단">
+        <div><span>TEAM A</span><strong id="teamATitle">A팀</strong><b id="teamACount">0 / 12</b></div>
+        <ol id="teamAList"></ol>
+      </aside>
+      <aside class="team-rail team-b-rail" aria-label="B팀 명단">
+        <div><span>TEAM B</span><strong id="teamBTitle">B팀</strong><b id="teamBCount">0 / 11</b></div>
+        <ol id="teamBList"></ol>
+      </aside>
+
+      <div class="tunnel" aria-hidden="true">
+        <div class="beam beam-left"></div>
+        <div class="beam beam-right"></div>
+        <div class="door door-left"></div>
+        <div class="door door-right"></div>
+        <div class="walkway"></div>
+      </div>
+
+      <div class="hint-stack" aria-hidden="true">
+        <div class="hint hint-flag"><span class="flag-mark" role="img" aria-label="대한민국 국기">🇰🇷</span><b>PLAYER READY</b></div>
+        <div class="hint hint-position"><strong id="hintNumber">01</strong><b>PLAYER NO.</b></div>
+        <div class="hint hint-club"><span class="crest-mini" id="hintTeamMark">A</span><b id="hintTeamName">A팀</b></div>
+      </div>
+
+      <article class="player-card" id="playerCard" aria-label="공개 선수 카드">
+        <div class="card-glow"></div>
+        <div class="card-shell">
+          <div class="card-grid"></div>
+          <div class="card-meta">
+            <strong id="cardNumber">01</strong>
+            <span>PICK</span>
+            <span class="mini-flag" role="img" aria-label="대한민국 국기">🇰🇷</span>
+          </div>
+          <div class="portrait">
+            <img id="cardPortrait" src="assets/players/player-01.png" alt="선수 프로필">
+          </div>
+          <div class="card-info">
+            <p id="cardTeam">신한DS · 뱅킹IS팀</p>
+            <h2 id="cardPlayer">PLAYER</h2>
+            <div class="stats">
+              <span><b>12</b>TEAM</span><span><b>VS</b>LIVE</span><span><b>11</b>TEAM</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="athlete-avatar" id="athleteAvatar" aria-hidden="true">
+        <img id="athleteImage" src="assets/characters/kim-hyeonseok-athlete-v1.png" alt="">
+      </div>
+
+      <div class="reveal-title">
+        <p id="revealKicker">WELCOME TO TEAM A</p>
+        <h2 id="revealName">PLAYER</h2>
+        <div class="player-spec">
+          <span id="revealCompany">신한DS</span>
+          <strong id="revealUnit">뱅킹IS팀</strong>
+        </div>
+        <span id="revealTeam">A팀 배정</span>
+      </div>
+
+      <div class="controls">
+        <button class="open-button" id="openPack" type="button">
+          <span class="button-label">첫 선수 공개</span>
+          <span class="button-loader"></span>
+        </button>
+        <p class="key-hint"><kbd>SPACE</kbd> 를 눌러 소개</p>
+      </div>
+
+      <div class="result-actions">
+        <button class="again-button" id="openAgain" type="button">다음 선수 공개</button>
+        <span id="draftProgress">클릭할 때마다 한 명씩 공개됩니다</span>
+      </div>
+
+      <section class="final-board" aria-labelledby="finalTitle">
+        <p>TEAM DRAFT COMPLETE</p>
+        <h2 id="finalTitle">12 : 11 라인업 완성</h2>
+        <div class="final-teams">
+          <article><span>TEAM A</span><h3 id="finalATitle">A팀</h3><ol id="finalAList"></ol></article>
+          <b>VS</b>
+          <article><span>TEAM B</span><h3 id="finalBTitle">B팀</h3><ol id="finalBList"></ol></article>
+        </div>
+        <button class="start-draft" id="restartDraft" type="button">새 드래프트</button>
+      </section>
+    </section>
+
+    <footer>
+      <span>© 2026 STRIKE LABS</span>
+      <span class="footer-center">ORIGINAL CONCEPT EXPERIENCE</span>
+      <span>DRAFT MODE · 12V11</span>
+    </footer>
+
+    <button class="skip-button" id="skipButton" type="button">건너뛰기 <kbd>ESC</kbd></button>
+  </main>
+  <script src="app.js?v=15"></script>
+</body>
+</html>
