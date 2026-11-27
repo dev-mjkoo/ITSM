@@ -63,6 +63,61 @@ footer { position:absolute; z-index:40; left:clamp(24px,4vw,68px); right:clamp(2
 @media (max-width:760px) {
   .topbar{height:68px}.live-pill{display:none}.stage{padding-top:70px}.intro-copy{top:15%;left:24px;right:24px}.intro-copy h1{font-size:clamp(3.5rem,18vw,5.8rem)}.intro-sub{max-width:260px;line-height:1.5}.controls{left:24px;top:auto;bottom:15%}.tunnel{inset:31% -20% 5% 24%;opacity:.68}.hint-stack{right:20px;top:31%}.player-card{width:min(250px,70vw)}.revealed .player-card{transform:translateY(-35px) scale(.84)}.reveal-title{top:auto;bottom:15%;left:0;right:0;text-align:center}.reveal-title h2{font-size:3.2rem}.result-actions{bottom:6%;width:100%;justify-content:center}.result-actions span{display:none}footer{display:none}.skip-button{bottom:25px}.footer-center{display:none}
 }
+
+/* MODE B uses an independent terminal layout, not the draft stage */
+.airport-screen { display:none; }
+.experience[data-mode="airport"]:not(.setup):not(.complete) .airport-screen { position:absolute; inset:84px 0 0; z-index:25; display:block; overflow:hidden; color:#152236; background:#e8e7e2; }
+.experience[data-mode="airport"]:not(.setup):not(.complete) .intro-copy,
+.experience[data-mode="airport"]:not(.setup):not(.complete) .tunnel,
+.experience[data-mode="airport"]:not(.setup):not(.complete) .hint-stack,
+.experience[data-mode="airport"]:not(.setup):not(.complete) .player-card,
+.experience[data-mode="airport"]:not(.setup):not(.complete) .athlete-avatar,
+.experience[data-mode="airport"]:not(.setup):not(.complete) .reveal-title,
+.experience[data-mode="airport"]:not(.setup):not(.complete) .controls,
+.experience[data-mode="airport"]:not(.setup):not(.complete) .result-actions,
+.experience[data-mode="airport"]:not(.setup):not(.complete)>.stage>.team-rail,
+.experience[data-mode="airport"]:not(.setup):not(.complete) .skip-button { display:none!important; }
+.airport-terminal-bg { position:absolute; inset:0; overflow:hidden; background:linear-gradient(180deg,#d7dee1 0 56%,#eeece5 56%); }
+.airport-terminal-bg::before { content:""; position:absolute; inset:0 0 44%; background:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.58)),repeating-linear-gradient(90deg,transparent 0 calc(25% - 4px),rgba(17,34,55,.28) calc(25% - 4px) 25%); border-bottom:10px solid #c3c5c1; }
+.airport-terminal-bg::after { content:""; position:absolute; left:0; right:0; bottom:-28%; height:65%; background:repeating-linear-gradient(90deg,transparent 0 11.9%,rgba(39,52,63,.09) 12%),repeating-linear-gradient(0deg,transparent 0 24.5%,rgba(39,52,63,.08) 25%); transform:perspective(650px) rotateX(58deg); transform-origin:bottom; }
+.airport-terminal-bg i { position:absolute; top:16%; width:16%; height:34%; border-radius:50%; background:rgba(255,255,255,.34); filter:blur(35px); }.airport-terminal-bg i:nth-child(1){left:2%}.airport-terminal-bg i:nth-child(2){left:28%}.airport-terminal-bg i:nth-child(3){right:28%}.airport-terminal-bg i:nth-child(4){right:2%}
+.airport-board-header { position:absolute; z-index:5; top:20px; left:28px; right:28px; height:70px; display:flex; align-items:center; justify-content:space-between; padding:0 22px; color:white; background:#13243a; box-shadow:0 12px 30px rgba(31,45,58,.2); }
+.airport-board-header>div:first-child { display:flex; align-items:baseline; gap:18px; }.airport-board-header span { color:#ffcf47; font-size:.72rem; font-weight:800; letter-spacing:.16em; }.airport-board-header b { font-size:1.1rem; }.airport-clock { display:flex; align-items:center; gap:13px; }.airport-clock strong { font:800 1.25rem/1 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.08em; }
+.airport-roster { position:absolute; z-index:4; top:112px; bottom:28px; width:250px; padding:18px; color:white; background:#14253a; box-shadow:0 18px 35px rgba(24,38,52,.2); }
+.airport-roster-a { left:28px; }.airport-roster-b { right:28px; }
+.airport-roster>div { display:grid; grid-template-columns:1fr auto; grid-template-rows:auto auto; padding-bottom:14px; border-bottom:1px solid rgba(255,255,255,.16); }.airport-roster>div span { color:#ffcf47; font-size:.62rem; font-weight:800; letter-spacing:.14em; }.airport-roster>div strong { grid-row:1/3; grid-column:2; align-self:center; color:#ffcf47; font:900 3.5rem/.8 Inter; }.airport-roster>div b { margin-top:6px; font:700 .72rem/1 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.airport-roster ol { margin:14px 0 0; padding:0; list-style:none; display:grid; gap:4px; counter-reset:boarding; }.airport-roster li { display:grid; grid-template-columns:26px 1fr; min-height:34px; align-items:center; border-bottom:1px solid rgba(255,255,255,.07); color:#eef3f5; }.airport-roster li::before { counter-increment:boarding; content:counter(boarding,decimal-leading-zero); color:#6f8194; font:.61rem/1 ui-monospace,SFMono-Regular,Menlo,monospace; }.airport-roster li strong { font-size:.78rem; }.airport-roster li small { display:none; }.airport-roster li.latest { color:#ffcf47; }.airport-roster li.latest::after { content:"NOW"; grid-column:3; color:#ffcf47; font-size:.52rem; font-weight:800; }
+.airport-call { position:absolute; z-index:4; left:50%; top:50%; width:min(540px,calc(100vw - 620px)); transform:translate(-50%,-46%); text-align:center; }
+.airport-call p { margin:0; color:#eb5d2f; font-size:.72rem; font-weight:900; letter-spacing:.22em; }.airport-call>strong { display:block; margin:4px 0; color:#13243a; font:900 clamp(7rem,13vw,12rem)/.9 Inter; letter-spacing:-.09em; }.airport-call>span { display:block; margin-bottom:24px; color:#66717d; font-size:1rem; }.airport-call button,.airport-actions button { border:0; min-width:210px; height:54px; padding:0 22px; color:white; background:#eb5d2f; font-weight:900; cursor:pointer; box-shadow:0 12px 28px rgba(235,93,47,.25); }.airport-call small { display:block; margin-top:14px; color:#77818a; }.airport-call kbd { border:1px solid #aeb6ba; border-radius:3px; padding:3px 6px; background:white; }
+.airport-passenger { position:absolute; z-index:6; inset:102px 292px 26px; display:grid; grid-template-columns:minmax(340px,1.25fr) minmax(300px,.75fr); align-items:center; gap:28px; opacity:0; pointer-events:none; transform:translateY(24px); }
+.opening .airport-passenger { animation:airport-passenger-in 1.05s .06s cubic-bezier(.16,.8,.2,1) forwards; }.player-preview .airport-passenger { opacity:1; transform:none; }.revealed .airport-passenger { opacity:1; transition:1.6s cubic-bezier(.16,.8,.2,1); }.revealed:not(.current-team-b) .airport-passenger { transform:translateX(-36px); }.current-team-b.revealed .airport-passenger { transform:translateX(36px); }
+.airport-photo-wrap { position:relative; align-self:stretch; min-width:0; overflow:hidden; border-radius:0 0 180px 180px; background:linear-gradient(160deg,rgba(255,255,255,.82),rgba(206,213,212,.35)); box-shadow:inset 0 0 0 1px rgba(19,36,58,.1); }
+.airport-photo-wrap::after { content:""; position:absolute; left:12%; right:12%; bottom:1%; height:28px; border-radius:50%; background:rgba(27,39,50,.18); filter:blur(15px); }
+.airport-photo-wrap img { position:absolute; z-index:2; inset:0; width:100%; height:100%; object-fit:contain; object-position:center bottom; filter:drop-shadow(0 24px 20px rgba(28,39,47,.2)); transform:scale(1.14); transform-origin:center bottom; }
+.airport-photo-number { position:absolute; z-index:1; left:2%; bottom:2%; color:rgba(19,36,58,.08); font:900 clamp(9rem,18vw,18rem)/.8 Inter; letter-spacing:-.12em; }
+.airport-pass { position:relative; padding:28px 28px 24px; color:#162237; background:#fffdf7; box-shadow:0 25px 60px rgba(28,39,48,.2); border-top:7px solid #eb5d2f; }
+.airport-pass::after { content:""; position:absolute; top:0; bottom:0; right:22%; border-left:1px dashed #aeb3b5; }
+.airport-pass-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:34px; }.airport-pass-top span { color:#eb5d2f; font-size:.67rem; font-weight:900; letter-spacing:.18em; }.airport-pass-top b { color:#13243a; font:900 1.5rem/1 Inter; }
+.airport-pass>p { margin:0 0 5px; color:#7e8589; font-size:.7rem; font-weight:800; letter-spacing:.12em; }.airport-pass>h2 { margin:0; color:#13243a; font:900 clamp(2.2rem,3.8vw,4.4rem)/.9 Inter; letter-spacing:-.08em; }.airport-pass>strong { display:block; margin-top:12px; color:#3d4a57; font-size:1.1rem; }
+.airport-pass-grid { display:grid; grid-template-columns:1.2fr 1fr .8fr; gap:10px; margin:35px 0 25px; }.airport-pass-grid span { color:#8a9093; font-size:.57rem; font-weight:800; }.airport-pass-grid b { display:block; margin-top:5px; color:#13243a; font:900 .82rem/1 Inter; }
+.airport-barcode { width:70%; height:44px; background:repeating-linear-gradient(90deg,#13243a 0 2px,transparent 2px 5px,#13243a 5px 6px,transparent 6px 9px); }
+.airport-gate-result { margin-top:22px; padding:13px 16px; color:#77818a; background:#f0eee7; font-size:.76rem; font-weight:900; text-align:center; letter-spacing:.08em; }.revealed .airport-gate-result { color:white; background:#eb5d2f; animation:gate-pulse .65s ease both; }
+.airport-actions { position:absolute; z-index:8; left:50%; bottom:34px; display:flex; align-items:center; gap:16px; opacity:0; pointer-events:none; transform:translate(-50%,14px); }.player-preview .airport-actions,.revealed .airport-actions { opacity:1; pointer-events:auto; transform:translate(-50%,0); transition:.4s ease; }.airport-actions button { min-width:180px; height:46px; }.airport-actions span { color:#43505c; font-size:.72rem; font-weight:700; }
+.opening .airport-call,.player-preview .airport-call,.revealed .airport-call { opacity:0; pointer-events:none; }
+.revealed:not(.current-team-b) .airport-roster-a,.current-team-b.revealed .airport-roster-b { box-shadow:0 0 0 4px #eb5d2f,0 18px 40px rgba(24,38,52,.32); }
+@keyframes airport-passenger-in { from{opacity:0;transform:translateY(34px) scale(.97)}to{opacity:1;transform:none} }
+@keyframes gate-pulse { 0%{transform:scale(.92);filter:brightness(1.6)}100%{transform:none;filter:none} }
+
+@media (max-width:1180px) {
+  .airport-roster { width:205px; }.airport-roster-a{left:18px}.airport-roster-b{right:18px}.airport-passenger{inset:102px 235px 28px;grid-template-columns:1fr .8fr}.airport-call{width:calc(100vw - 500px)}
+}
+@media (max-width:800px) {
+  .experience[data-mode="airport"]:not(.setup):not(.complete) .airport-screen { inset:68px 0 0; }
+  .airport-board-header { left:10px; right:10px; top:10px; height:58px; padding:0 14px; }.airport-board-header>div:first-child span{display:none}.airport-clock span{display:none}
+  .airport-roster { top:78px; width:calc(50% - 15px); height:82px; bottom:auto; padding:10px 12px; }.airport-roster-a{left:10px}.airport-roster-b{right:10px}.airport-roster ol{display:none}.airport-roster>div{border:0;padding:0}.airport-roster>div strong{font-size:2.4rem}
+  .airport-call { top:58%; width:calc(100vw - 40px); }.airport-call>strong{font-size:8rem}
+  .airport-passenger { inset:172px 16px 82px; grid-template-columns:1fr; gap:0; }.airport-photo-wrap { min-height:48%; border-radius:0 0 80px 80px; }.airport-pass { padding:18px 20px; }.airport-pass-top{margin-bottom:12px}.airport-pass-grid{margin:18px 0 12px}.airport-barcode{display:none}.airport-gate-result{margin-top:12px}.airport-pass::after{display:none}.airport-pass>h2{font-size:2.5rem}.airport-actions{bottom:18px;width:calc(100% - 32px);justify-content:center}.airport-actions span{display:none}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}.opening .player-card{opacity:1}.haze{animation:none}}
 
 /* 12:12 draft mode */
@@ -413,6 +468,9 @@ footer { position:absolute; z-index:40; left:clamp(24px,4vw,68px); right:clamp(2
   }
 }
 
+.experience[data-mode="airport"]:not(.setup):not(.complete).has-athlete .player-card,
+.experience[data-mode="airport"]:not(.setup):not(.complete).has-athlete .athlete-avatar { display:none!important; }
+
 /* Experience selector */
 .mode-picker { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0 14px; }
 .mode-option { position:relative; display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; column-gap:12px; min-height:70px; padding:13px 15px; overflow:hidden; text-align:left; border:1px solid #24345d; background:#06102e; cursor:pointer; }
@@ -507,3 +565,7 @@ footer { position:absolute; z-index:40; left:clamp(24px,4vw,68px); right:clamp(2
   .add-player-form>div { grid-column:1/-1; }
   .roster-checklist { grid-template-columns:1fr 1fr; }
 }
+
+/* Keep every legacy draft element out of the independent airport screen. */
+.experience[data-mode="airport"]:not(.setup):not(.complete) .player-card,
+.experience[data-mode="airport"]:not(.setup):not(.complete) .athlete-avatar { display:none!important; }

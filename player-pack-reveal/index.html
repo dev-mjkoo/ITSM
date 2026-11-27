@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0046ff">
   <meta name="description" content="신한DS와 신한은행 구성원을 균형 있게 나누는 선수 소개 드래프트">
   <title>STRIKE — 신한 Team Draft</title>
-  <link rel="stylesheet" href="styles.css?v=17">
+  <link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
   <main class="experience setup" id="experience" data-mode="draft">
@@ -89,6 +89,39 @@
         <div><span>TEAM B</span><strong id="teamBTitle">B팀</strong><b id="teamBCount">0 / 11</b></div>
         <ol id="teamBList"></ol>
       </aside>
+
+      <section class="airport-screen" aria-label="출국 게이트 배정 화면">
+        <div class="airport-terminal-bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <header class="airport-board-header">
+          <div><span>SHINHAN DEPARTURES</span><b>출국 게이트 배정</b></div>
+          <div class="airport-clock"><span>BOARDING</span><strong id="airportProgress">00 / 23</strong></div>
+        </header>
+        <aside class="airport-roster airport-roster-a">
+          <div><span>BOARDING GATE</span><strong>A</strong><b id="airportACount">0 / 12</b></div>
+          <ol id="airportAList"></ol>
+        </aside>
+        <aside class="airport-roster airport-roster-b">
+          <div><span>BOARDING GATE</span><strong>B</strong><b id="airportBCount">0 / 11</b></div>
+          <ol id="airportBList"></ol>
+        </aside>
+        <div class="airport-call">
+          <p>NEXT PASSENGER</p><strong id="airportSequence">01</strong><span>탑승객 호출 대기</span>
+          <button id="airportOpen" type="button">첫 탑승객 호출</button><small><kbd>SPACE</kbd> 를 눌러 호출</small>
+        </div>
+        <article class="airport-passenger" aria-live="polite">
+          <div class="airport-photo-wrap">
+            <span class="airport-photo-number" id="airportPhotoNumber">01</span>
+            <img id="airportPortrait" src="assets/players/player-01.png" alt="탑승객 프로필">
+          </div>
+          <div class="airport-pass">
+            <div class="airport-pass-top"><span>BOARDING PASS</span><b>ICN</b></div>
+            <p id="airportCompany">신한DS</p><h2 id="airportName">PASSENGER</h2><strong id="airportUnit">뱅킹IS팀</strong>
+            <div class="airport-pass-grid"><span>FLIGHT<b>SH 2026</b></span><span>ZONE<b id="airportZone">PENDING</b></span><span>SEQ<b id="airportPassSequence">01</b></span></div>
+            <div class="airport-barcode" aria-hidden="true"></div><div class="airport-gate-result" id="airportGateResult">게이트 확인 대기</div>
+          </div>
+        </article>
+        <div class="airport-actions"><button id="airportNext" type="button">출국 게이트 공개</button><span id="airportStatus">SPACE를 눌러 게이트를 확인하세요</span></div>
+      </section>
 
       <div class="tunnel" aria-hidden="true">
         <div class="beam beam-left"></div>
@@ -173,6 +206,6 @@
 
     <button class="skip-button" id="skipButton" type="button">건너뛰기 <kbd>ESC</kbd></button>
   </main>
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>

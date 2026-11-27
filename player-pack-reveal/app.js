@@ -81,6 +81,8 @@ const restartButton = document.querySelector('#restartDraft');
 const setupError = document.querySelector('#setupError');
 const rosterChecklist = document.querySelector('#rosterChecklist');
 const addPlayerForm = document.querySelector('#addPlayerForm');
+const airportOpen = document.querySelector('#airportOpen');
+const airportNext = document.querySelector('#airportNext');
 const $ = (id) => document.getElementById(id);
 
 let state = 'setup';
@@ -331,8 +333,13 @@ function renderRosters() {
   };
   render(teamA, $('teamAList'));
   render(teamB, $('teamBList'));
+  render(teamA, $('airportAList'));
+  render(teamB, $('airportBList'));
   $('teamACount').textContent = `${teamA.length} / ${teamATarget}`;
   $('teamBCount').textContent = `${teamB.length} / ${teamBTarget}`;
+  $('airportACount').textContent = `${teamA.length} / ${teamATarget}`;
+  $('airportBCount').textContent = `${teamB.length} / ${teamBTarget}`;
+  $('airportProgress').textContent = `${String(teamA.length + teamB.length).padStart(2, '0')} / ${String(roster.length || baseRoster.length).padStart(2, '0')}`;
 }
 
 function updateSequenceHeading() {
@@ -361,6 +368,16 @@ function setCurrentPlayer() {
   $('revealUnit').textContent = currentPlayer.unit;
   $('revealTeam').textContent = experienceMode === 'airport' ? 'SPACE를 눌러 출국 게이트 확인' : 'SPACE를 눌러 팀 배정';
   $('playerCard').setAttribute('aria-label', `${currentPlayer.name} 선수 카드`);
+  $('airportPhotoNumber').textContent = number;
+  $('airportPassSequence').textContent = number;
+  $('airportPortrait').src = currentPlayer.image;
+  $('airportPortrait').alt = `${currentPlayer.name} 탑승객 프로필`;
+  $('airportCompany').textContent = currentPlayer.company;
+  $('airportName').textContent = currentPlayer.name;
+  $('airportUnit').textContent = currentPlayer.unit;
+  $('airportZone').textContent = 'PENDING';
+  $('airportGateResult').textContent = '게이트 확인 대기';
+  $('airportStatus').textContent = 'SPACE를 눌러 출국 게이트를 확인하세요';
 }
 
 function startDraft() {
@@ -389,6 +406,8 @@ function startDraft() {
   state = 'idle';
   root.className = 'experience draft-ready';
   openButton.querySelector('.button-label').textContent = copy.first;
+  airportOpen.textContent = copy.first;
+  $('airportSequence').textContent = '01';
   $('draftProgress').textContent = experienceMode === 'airport' ? '호출할 때마다 한 명씩 보딩패스가 발급됩니다' : '클릭할 때마다 한 명씩 공개됩니다';
 }
 
@@ -399,6 +418,7 @@ function showPlayerPreview() {
   root.classList.remove('opening');
   root.classList.add('player-preview');
   nextButton.textContent = modeCopy[experienceMode].assign;
+  airportNext.textContent = modeCopy[experienceMode].assign;
   $('draftProgress').textContent = `${String(currentIndex + 1).padStart(2, '0')}번째 ${modeCopy[experienceMode].item} 공개 · SPACE를 눌러 ${experienceMode === 'airport' ? '게이트 확인' : '팀 배정'}`;
 }
 
@@ -412,6 +432,9 @@ function assignTeam() {
   $('hintTeamName').textContent = teamName;
   $('revealKicker').textContent = experienceMode === 'airport' ? `NOW BOARDING · ${teamName}` : `${currentTeam}팀 선수 배정`;
   $('revealTeam').textContent = `${teamName} 배정`;
+  $('airportZone').textContent = currentTeam;
+  $('airportGateResult').textContent = `${teamName} · BOARDING`;
+  $('airportStatus').textContent = `${currentPlayer.name} 탑승객은 ${teamName}로 이동합니다`;
   $('playerCard').setAttribute('aria-label', `${currentPlayer.name}, ${teamName} 배정`);
   root.classList.remove('player-preview');
   void root.offsetWidth;
@@ -426,6 +449,7 @@ function assignTeam() {
     state = 'revealed';
     const done = currentIndex === roster.length;
     nextButton.textContent = done ? (experienceMode === 'airport' ? '최종 탑승 현황 보기' : '최종 라인업 보기') : modeCopy[experienceMode].next;
+    airportNext.textContent = done ? '최종 탑승 현황 보기' : modeCopy[experienceMode].next;
     $('draftProgress').textContent = done
       ? `${roster.length}명 공개 완료`
       : `${currentIndex} / ${roster.length} 공개 · ${currentPlayer.assignedTeam}팀`;
@@ -468,6 +492,8 @@ function nextPlayer() {
   root.className = 'experience draft-ready';
   updateSequenceHeading();
   openButton.querySelector('.button-label').textContent = `${String(currentIndex + 1).padStart(2, '0')}번째 ${modeCopy[experienceMode].item} ${experienceMode === 'airport' ? '호출' : '공개'}`;
+  airportOpen.textContent = `${String(currentIndex + 1).padStart(2, '0')}번째 탑승객 호출`;
+  $('airportSequence').textContent = String(currentIndex + 1).padStart(2, '0');
   $('draftProgress').textContent = `${String(currentIndex + 1).padStart(2, '0')}번째 ${modeCopy[experienceMode].item} 준비 · SPACE를 다시 눌러 ${experienceMode === 'airport' ? '호출' : '공개'}`;
 }
 
@@ -526,7 +552,12 @@ addPlayerForm.addEventListener('submit', (event) => {
   rosterChecklist.lastElementChild?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 });
 openButton.addEventListener('click', openPlayer);
+airportOpen.addEventListener('click', openPlayer);
 nextButton.addEventListener('click', () => {
+  if (state === 'preview') assignTeam();
+  else openNextPlayer();
+});
+airportNext.addEventListener('click', () => {
   if (state === 'preview') assignTeam();
   else openNextPlayer();
 });
