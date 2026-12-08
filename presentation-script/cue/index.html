@@ -155,6 +155,24 @@
       color: #85bcff;
     }
 
+    .pause-note {
+      display: flex;
+      align-items: center;
+      gap: 0.55em;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0.05em 0 0.15em;
+      padding: 0.48em 0.72em;
+      border: 1px solid rgba(255, 190, 73, 0.4);
+      border-radius: 11px;
+      background: rgba(255, 174, 43, 0.12);
+      color: #ffd27a;
+      font-size: 0.58em;
+      font-weight: 800;
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+
     .controls {
       min-height: 68px;
       display: grid;
@@ -321,6 +339,12 @@
           continue;
         }
 
+        const pauseMarker = line.match(/^<!-- pause:\s*(.*?)\s*-->$/);
+        if (pauseMarker) {
+          paragraphs.push(`::pause::${pauseMarker[1]}`);
+          continue;
+        }
+
         const title = line.match(/^#\s+(.+)$/);
         if (title) continue;
 
@@ -371,7 +395,12 @@
 
       sectionName.textContent = card.major;
       heading.textContent = card.title;
-      body.innerHTML = card.paragraphs.map((paragraph) => `<p>${inlineMarkdown(paragraph)}</p>`).join('');
+      body.innerHTML = card.paragraphs.map((paragraph) => {
+        if (paragraph.startsWith('::pause::')) {
+          return `<div class="pause-note">⏸ 시연 · ${escapeHtml(paragraph.slice(9))}</div>`;
+        }
+        return `<p>${inlineMarkdown(paragraph)}</p>`;
+      }).join('');
       body.scrollTop = 0;
       cardCount.textContent = `${index + 1} / ${cards.length}`;
       progressBar.style.width = `${((index + 1) / cards.length) * 100}%`;
