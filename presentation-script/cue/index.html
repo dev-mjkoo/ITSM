@@ -297,6 +297,7 @@
 
     function buildCards(markdown) {
       const result = [];
+      const hasManualBreaks = markdown.includes('<!-- cue -->');
       let major = '서두';
       let minor = '발표 시작';
       let paragraphs = [];
@@ -314,6 +315,11 @@
       for (const rawLine of markdown.split(/\r?\n/)) {
         const line = rawLine.trim();
         if (!line || line === '---') continue;
+
+        if (line === '<!-- cue -->') {
+          flush();
+          continue;
+        }
 
         const title = line.match(/^#\s+(.+)$/);
         if (title) continue;
@@ -335,7 +341,7 @@
 
         const nextLength = plainText(line).length;
         const startsNewBeat = transitionPattern.test(plainText(line));
-        const shouldFlush = paragraphs.length > 0 && (
+        const shouldFlush = !hasManualBreaks && paragraphs.length > 0 && (
           paragraphs.length >= 3 ||
           characterCount + nextLength > 390 ||
           (startsNewBeat && characterCount > 170)
