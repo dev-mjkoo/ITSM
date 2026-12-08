@@ -106,13 +106,13 @@
       min-height: 0;
       display: grid;
       place-items: center;
-      padding: clamp(14px, 3vw, 32px);
+      padding: clamp(10px, 1.4vw, 24px);
       touch-action: pan-y;
     }
 
     .card {
-      width: min(100%, 1120px);
-      height: min(100%, 680px);
+      width: 100%;
+      height: 100%;
       display: grid;
       grid-template-rows: auto minmax(0, 1fr);
       overflow: hidden;
@@ -135,7 +135,7 @@
       flex-direction: column;
       justify-content: center;
       gap: 0.7em;
-      overflow-y: auto;
+      overflow: hidden;
       padding: clamp(18px, 3vw, 30px) clamp(20px, 5vw, 54px) clamp(24px, 4vw, 44px);
       font-size: var(--cue-size);
       font-weight: 650;
@@ -143,7 +143,6 @@
       letter-spacing: -0.02em;
       word-break: keep-all;
       overflow-wrap: break-word;
-      scrollbar-width: thin;
     }
 
     .card-body p { margin: 0; }
@@ -409,6 +408,7 @@
       nextButton.textContent = index === cards.length - 1 ? '마지막 카드' : '다음 →';
       localStorage.setItem(storageKey, String(index));
       document.title = `${index + 1}/${cards.length} · ${card.title}`;
+      fitCardContent();
     }
 
     function goNext() { if (index < cards.length - 1) renderCard(index + 1, 1); }
@@ -416,8 +416,26 @@
 
     function applyFontSize() {
       fontSize = Math.max(18, Math.min(44, fontSize));
-      root.style.setProperty('--cue-size', `${fontSize}px`);
       localStorage.setItem('eventPresentationCueFont', String(fontSize));
+      fitCardContent();
+    }
+
+    let fitFrame = 0;
+
+    function fitCardContent() {
+      cancelAnimationFrame(fitFrame);
+      fitFrame = requestAnimationFrame(() => {
+        let fittedSize = fontSize;
+        root.style.setProperty('--cue-size', `${fittedSize}px`);
+
+        while (
+          fittedSize > 18 &&
+          (body.scrollHeight > body.clientHeight + 2 || body.scrollWidth > body.clientWidth + 2)
+        ) {
+          fittedSize -= 1;
+          root.style.setProperty('--cue-size', `${fittedSize}px`);
+        }
+      });
     }
 
     async function enterPresentationMode() {
@@ -471,6 +489,8 @@
       if (document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
       try { wakeLock = await navigator.wakeLock.request('screen'); } catch (_) { wakeLock = null; }
     });
+
+    window.addEventListener('resize', fitCardContent, { passive: true });
 
     applyFontSize();
 
