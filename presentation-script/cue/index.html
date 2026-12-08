@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#07111f">
+  <title>이벤트관리시스템 발표 큐카드</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --surface: #101d30;
+      --surface-2: #16263c;
+      --text: #f5f8fc;
+      --muted: #9eafc4;
+      --line: #2b3d55;
+      --accent: #59a3ff;
+      --accent-soft: rgba(89, 163, 255, 0.16);
+      --cue-size: 30px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, a { font: inherit; }
+
+    .app {
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      padding-top: env(safe-area-inset-top);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      background:
+        radial-gradient(circle at 85% 0%, rgba(60, 141, 255, 0.15), transparent 42%),
+        var(--bg);
+    }
+
+    .topbar {
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 17, 31, 0.88);
+      backdrop-filter: blur(14px);
+    }
+
+    .location { min-width: 0; }
+
+    .section-name {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-count {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .top-actions {
+      display: flex;
+      flex: 0 0 auto;
+      gap: 6px;
+    }
+
+    .icon-button,
+    .article-link {
+      min-width: 38px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 750;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .stage {
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      padding: clamp(14px, 3vw, 32px);
+      touch-action: pan-y;
+    }
+
+    .card {
+      width: min(100%, 1120px);
+      height: min(100%, 680px);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(22, 38, 60, 0.98), rgba(12, 25, 43, 0.98));
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.34);
+    }
+
+    .card-heading {
+      padding: clamp(16px, 3vw, 26px) clamp(20px, 4vw, 42px) 0;
+      color: var(--muted);
+      font-size: clamp(14px, 2.2vw, 18px);
+      font-weight: 750;
+    }
+
+    .card-body {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.7em;
+      overflow-y: auto;
+      padding: clamp(18px, 3vw, 30px) clamp(20px, 5vw, 54px) clamp(24px, 4vw, 44px);
+      font-size: var(--cue-size);
+      font-weight: 650;
+      line-height: 1.62;
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      scrollbar-width: thin;
+    }
+
+    .card-body p { margin: 0; }
+
+    .card-body strong {
+      padding: 0.06em 0.2em;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: #85bcff;
+    }
+
+    .controls {
+      min-height: 68px;
+      display: grid;
+      grid-template-columns: minmax(110px, 0.7fr) minmax(150px, 1.3fr);
+      gap: 10px;
+      padding: 10px 16px 12px;
+      border-top: 1px solid var(--line);
+      background: rgba(7, 17, 31, 0.92);
+    }
+
+    .nav-button {
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .nav-button.next {
+      border-color: transparent;
+      background: linear-gradient(135deg, #1677ff, #3c91ff);
+      color: #fff;
+    }
+
+    .nav-button:disabled { opacity: 0.34; cursor: default; }
+
+    .progress {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 20;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #1677ff, #75b7ff);
+      transition: width 180ms ease;
+    }
+
+    .loading, .error {
+      padding: 28px;
+      color: var(--muted);
+      font-size: 18px;
+      text-align: center;
+    }
+
+    @media (orientation: landscape) and (max-height: 560px) {
+      :root { --cue-size: 25px; }
+      .topbar { min-height: 46px; padding-top: 5px; padding-bottom: 5px; }
+      .card-count { display: none; }
+      .stage { padding: 10px 18px; }
+      .card { border-radius: 18px; }
+      .card-heading { padding-top: 12px; }
+      .card-body { padding-top: 12px; padding-bottom: 18px; line-height: 1.52; }
+      .controls { min-height: 58px; padding-top: 6px; padding-bottom: 7px; }
+      .nav-button { min-height: 43px; }
+    }
+
+    @media (orientation: portrait) {
+      :root { --cue-size: 25px; }
+      .stage { padding: 14px; }
+      .card { border-radius: 18px; }
+      .card-body { justify-content: flex-start; }
+    }
+
+    @media (max-width: 520px) {
+      .article-link { display: none; }
+      .icon-button { min-width: 36px; padding: 0 8px; }
+      .card-heading { padding-left: 20px; padding-right: 20px; }
+      .card-body { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="location">
+        <div class="section-name" id="sectionName">큐카드 준비 중</div>
+        <div class="card-count" id="cardCount">0 / 0</div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button" type="button" id="smaller" aria-label="글자 작게">가−</button>
+        <button class="icon-button" type="button" id="larger" aria-label="글자 크게">가＋</button>
+        <button class="icon-button" type="button" id="fullscreen" aria-label="전체화면 및 가로모드">⛶</button>
+        <a class="article-link" href="../">전체 대본</a>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <section class="card" aria-live="polite">
+        <div class="card-heading" id="cardHeading">이벤트관리시스템 발표 대본</div>
+        <div class="card-body" id="cardBody"><div class="loading">대본을 불러오는 중입니다.</div></div>
+      </section>
+    </main>
+
+    <footer class="controls">
+      <button class="nav-button" type="button" id="previous">← 이전</button>
+      <button class="nav-button next" type="button" id="next">다음 →</button>
+    </footer>
+  </div>
+
+  <div class="progress" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+  <script>
+    const body = document.querySelector('#cardBody');
+    const heading = document.querySelector('#cardHeading');
+    const sectionName = document.querySelector('#sectionName');
+    const cardCount = document.querySelector('#cardCount');
+    const progressBar = document.querySelector('#progressBar');
+    const previousButton = document.querySelector('#previous');
+    const nextButton = document.querySelector('#next');
+    const root = document.documentElement;
+    const storageKey = 'eventPresentationCueIndex';
+    let cards = [];
+    let index = 0;
+    let fontSize = Number(localStorage.getItem('eventPresentationCueFont') || 30);
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let wakeLock = null;
+
+    function escapeHtml(value) {
+      return value
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;');
+    }
+
+    function inlineMarkdown(value) {
+      return escapeHtml(value).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    }
+
+    function plainText(value) {
+      return value.replace(/\*\*/g, '');
+    }
+
+    function buildCards(markdown) {
+      const result = [];
+      let major = '서두';
+      let minor = '발표 시작';
+      let paragraphs = [];
+      let characterCount = 0;
+
+      const flush = () => {
+        if (!paragraphs.length) return;
+        result.push({ major, title: minor || major, paragraphs: [...paragraphs] });
+        paragraphs = [];
+        characterCount = 0;
+      };
+
+      const transitionPattern = /^(그럼|이어서|먼저|마지막으로|앞서|하지만|오늘 설명드린|각 부서의|이후|이상으로|정리하면)/;
+
+      for (const rawLine of markdown.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line || line === '---') continue;
+
+        const title = line.match(/^#\s+(.+)$/);
+        if (title) continue;
+
+        const majorHeading = line.match(/^##\s+(.+)$/);
+        if (majorHeading) {
+          flush();
+          major = plainText(majorHeading[1]);
+          minor = major;
+          continue;
+        }
+
+        const minorHeading = line.match(/^###\s+(.+)$/);
+        if (minorHeading) {
+          flush();
+          minor = plainText(minorHeading[1]);
+          continue;
+        }
+
+        const nextLength = plainText(line).length;
+        const startsNewBeat = transitionPattern.test(plainText(line));
+        const shouldFlush = paragraphs.length > 0 && (
+          paragraphs.length >= 3 ||
+          characterCount + nextLength > 390 ||
+          (startsNewBeat && characterCount > 170)
+        );
+
+        if (shouldFlush) flush();
+        paragraphs.push(line);
+        characterCount += nextLength;
+      }
+
+      flush();
+      return result;
+    }
+
+    function renderCard(nextIndex, direction = 0) {
+      if (!cards.length) return;
+      index = Math.max(0, Math.min(cards.length - 1, nextIndex));
+      const card = cards[index];
+
+      body.animate(
+        [
+          { opacity: 0, transform: `translateX(${direction * 20}px)` },
+          { opacity: 1, transform: 'translateX(0)' }
+        ],
+        { duration: 170, easing: 'ease-out' }
+      );
+
+      sectionName.textContent = card.major;
+      heading.textContent = card.title;
+      body.innerHTML = card.paragraphs.map((paragraph) => `<p>${inlineMarkdown(paragraph)}</p>`).join('');
+      body.scrollTop = 0;
+      cardCount.textContent = `${index + 1} / ${cards.length}`;
+      progressBar.style.width = `${((index + 1) / cards.length) * 100}%`;
+      previousButton.disabled = index === 0;
+      nextButton.disabled = index === cards.length - 1;
+      nextButton.textContent = index === cards.length - 1 ? '마지막 카드' : '다음 →';
+      localStorage.setItem(storageKey, String(index));
+      document.title = `${index + 1}/${cards.length} · ${card.title}`;
+    }
+
+    function goNext() { if (index < cards.length - 1) renderCard(index + 1, 1); }
+    function goPrevious() { if (index > 0) renderCard(index - 1, -1); }
+
+    function applyFontSize() {
+      fontSize = Math.max(18, Math.min(44, fontSize));
+      root.style.setProperty('--cue-size', `${fontSize}px`);
+      localStorage.setItem('eventPresentationCueFont', String(fontSize));
+    }
+
+    async function enterPresentationMode() {
+      try {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+        if (screen.orientation?.lock) await screen.orientation.lock('landscape');
+      } catch (_) {
+        // iOS Safari 등 잠금을 지원하지 않는 환경에서는 사용자가 직접 회전합니다.
+      }
+
+      try {
+        if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+      } catch (_) {
+        wakeLock = null;
+      }
+    }
+
+    previousButton.addEventListener('click', goPrevious);
+    nextButton.addEventListener('click', goNext);
+    document.querySelector('#smaller').addEventListener('click', () => { fontSize -= 2; applyFontSize(); });
+    document.querySelector('#larger').addEventListener('click', () => { fontSize += 2; applyFontSize(); });
+    document.querySelector('#fullscreen').addEventListener('click', enterPresentationMode);
+
+    window.addEventListener('keydown', (event) => {
+      if (['ArrowRight', 'PageDown', ' '].includes(event.key)) {
+        event.preventDefault();
+        goNext();
+      } else if (['ArrowLeft', 'PageUp'].includes(event.key)) {
+        event.preventDefault();
+        goPrevious();
+      } else if (event.key === 'Home') {
+        renderCard(0, -1);
+      } else if (event.key === 'End') {
+        renderCard(cards.length - 1, 1);
+      }
+    });
+
+    document.querySelector('#stage').addEventListener('touchstart', (event) => {
+      touchStartX = event.changedTouches[0].screenX;
+      touchStartY = event.changedTouches[0].screenY;
+    }, { passive: true });
+
+    document.querySelector('#stage').addEventListener('touchend', (event) => {
+      const deltaX = event.changedTouches[0].screenX - touchStartX;
+      const deltaY = event.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY) * 1.3) return;
+      if (deltaX < 0) goNext(); else goPrevious();
+    }, { passive: true });
+
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+      try { wakeLock = await navigator.wakeLock.request('screen'); } catch (_) { wakeLock = null; }
+    });
+
+    applyFontSize();
+
+    fetch('../../event-management-presentation-script.md')
+      .then((response) => {
+        if (!response.ok) throw new Error('대본을 불러오지 못했습니다.');
+        return response.text();
+      })
+      .then((markdown) => {
+        cards = buildCards(markdown);
+        const savedIndex = Number(localStorage.getItem(storageKey) || 0);
+        renderCard(Number.isFinite(savedIndex) ? savedIndex : 0);
+      })
+      .catch((error) => {
+        body.innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+      });
+  </script>
+</body>
+</html>
