@@ -155,7 +155,8 @@
     }
 
     .cue-keyword,
-    .cue-stage {
+    .cue-stage,
+    .cue-connector {
       display: inline;
       padding: 0.04em 0.16em;
       border-radius: 0.18em;
@@ -172,6 +173,11 @@
     .cue-stage {
       background: rgba(255, 174, 43, 0.14);
       color: #ffd27a;
+    }
+
+    .cue-connector {
+      background: rgba(255, 91, 91, 0.15);
+      color: #ff9292;
     }
 
     .pause-note {
@@ -343,12 +349,14 @@
 
     const stagePattern = /(미조치|조치예정|결재요청|조치종료)/g;
     const keywordPattern = /(이벤트관리시스템|오류상황판|이벤트 조회|이벤트 조치|문자열 하이라이트|api key|API Key|Swing|ICT상황반|ITBPI|PFM|BXM|준실시간|2분 주기|조치담당자|조치구분|조치완료일|조치내용|조치계획|조치예정일|결재함|코어\/비대면|차트\+목록|목록|설정|공지사항|정식 오픈)/g;
+    const connectorPattern = /(마찬가지로|마지막으로|지금까지|그로부터|그러면|따라서|하지만|그리고|그래서|그럼|또한|다만|결국|이제|먼저|즉|앞서|이후)/g;
 
     function inlineMarkdown(value) {
       return escapeHtml(value)
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(stagePattern, '<span class="cue-stage">$1</span>')
-        .replace(keywordPattern, '<span class="cue-keyword">$1</span>');
+        .replace(keywordPattern, '<span class="cue-keyword">$1</span>')
+        .replace(connectorPattern, '<span class="cue-connector">$1</span>');
     }
 
     function plainText(value) {
