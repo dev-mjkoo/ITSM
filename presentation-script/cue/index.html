@@ -172,6 +172,23 @@
       letter-spacing: 0;
     }
 
+    .stage-note {
+      display: flex;
+      align-items: center;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0.05em 0 0.15em;
+      padding: 0.44em 0.7em;
+      border: 1px solid rgba(89, 163, 255, 0.42);
+      border-radius: 11px;
+      background: rgba(89, 163, 255, 0.12);
+      color: #85bcff;
+      font-size: 0.58em;
+      font-weight: 800;
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+
     .controls {
       min-height: 68px;
       display: grid;
@@ -331,7 +348,7 @@
 
       for (const rawLine of markdown.split(/\r?\n/)) {
         const line = rawLine.trim();
-        if (!line || line === '---') continue;
+        if (!line || /^-{3,}$/.test(line)) continue;
 
         if (line === '<!-- cue -->') {
           flush();
@@ -345,7 +362,12 @@
         }
 
         const title = line.match(/^#\s+(.+)$/);
-        if (title) continue;
+        if (title) {
+          flush();
+          major = plainText(title[1]);
+          minor = major;
+          continue;
+        }
 
         const majorHeading = line.match(/^##\s+(.+)$/);
         if (majorHeading) {
@@ -397,6 +419,9 @@
       body.innerHTML = card.paragraphs.map((paragraph) => {
         if (paragraph.startsWith('::pause::')) {
           return `<div class="pause-note">⏸ 시연 · ${escapeHtml(paragraph.slice(9))}</div>`;
+        }
+        if (/^\(.*\)$/.test(paragraph)) {
+          return `<div class="stage-note">${escapeHtml(paragraph)}</div>`;
         }
         return `<p>${inlineMarkdown(paragraph)}</p>`;
       }).join('');
