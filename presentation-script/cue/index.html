@@ -154,6 +154,26 @@
       color: #85bcff;
     }
 
+    .cue-keyword,
+    .cue-stage {
+      display: inline;
+      padding: 0.04em 0.16em;
+      border-radius: 0.18em;
+      font-weight: 850;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .cue-keyword {
+      background: rgba(89, 163, 255, 0.15);
+      color: #8fc2ff;
+    }
+
+    .cue-stage {
+      background: rgba(255, 174, 43, 0.14);
+      color: #ffd27a;
+    }
+
     .pause-note {
       display: flex;
       align-items: center;
@@ -321,8 +341,14 @@
         .replaceAll('>', '&gt;');
     }
 
+    const stagePattern = /(미조치|조치예정|결재요청|조치종료)/g;
+    const keywordPattern = /(이벤트관리시스템|오류상황판|이벤트 조회|이벤트 조치|문자열 하이라이트|API Key|Swing|ICT상황반|ITBPI|PFM|BXM|준실시간|2분 주기|조치담당자|조치구분|조치완료일|조치내용|조치계획|조치예정일|결재함|코어\/비대면|차트\+목록|목록|설정|공지사항|정식 오픈)/g;
+
     function inlineMarkdown(value) {
-      return escapeHtml(value).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      return escapeHtml(value)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(stagePattern, '<span class="cue-stage">$1</span>')
+        .replace(keywordPattern, '<span class="cue-keyword">$1</span>');
     }
 
     function plainText(value) {
