@@ -355,6 +355,33 @@
       return value.replace(/\*\*/g, '');
     }
 
+    function mergeContextCards(source) {
+      const merged = [];
+
+      for (const card of source) {
+        const previous = merged.at(-1);
+        const startsWithStageDirection = card.paragraphs.some((paragraph) => /^\(.*\)$/.test(paragraph));
+        const combinedParagraphs = previous ? previous.paragraphs.length + card.paragraphs.length : 0;
+        const combinedCharacters = previous
+          ? [...previous.paragraphs, ...card.paragraphs].reduce((sum, paragraph) => sum + plainText(paragraph).length, 0)
+          : 0;
+        const canMerge = previous
+          && previous.major === card.major
+          && previous.title === card.title
+          && !startsWithStageDirection
+          && combinedParagraphs <= 5
+          && combinedCharacters <= 620;
+
+        if (canMerge) {
+          previous.paragraphs.push(...card.paragraphs);
+        } else {
+          merged.push({ ...card, paragraphs: [...card.paragraphs] });
+        }
+      }
+
+      return merged;
+    }
+
     function buildCards(markdown) {
       const result = [];
       const hasManualBreaks = markdown.includes('<!-- cue -->');
@@ -424,7 +451,7 @@
       }
 
       flush();
-      return result;
+      return mergeContextCards(result);
     }
 
     function renderCard(nextIndex, direction = 0) {
