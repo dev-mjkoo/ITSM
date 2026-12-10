@@ -123,10 +123,36 @@
     }
 
     .card-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       padding: clamp(16px, 3vw, 26px) clamp(20px, 4vw, 42px) 0;
       color: var(--muted);
       font-size: clamp(14px, 2.2vw, 18px);
       font-weight: 750;
+    }
+
+    .context-badge {
+      flex: 0 0 auto;
+      max-width: 58%;
+      padding: 0.38em 0.68em;
+      overflow: hidden;
+      border: 1px solid rgba(89, 163, 255, 0.4);
+      border-radius: 999px;
+      background: rgba(89, 163, 255, 0.12);
+      color: #90c1ff;
+      font-size: 0.76em;
+      font-weight: 850;
+      line-height: 1.2;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .context-badge[data-mode="ppt"] {
+      border-color: rgba(183, 128, 255, 0.48);
+      background: rgba(152, 85, 255, 0.14);
+      color: #d1a9ff;
     }
 
     .card-body {
@@ -134,9 +160,9 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 0.7em;
+      gap: 0.65em;
       overflow: hidden;
-      padding: clamp(18px, 3vw, 30px) clamp(20px, 5vw, 54px) clamp(24px, 4vw, 44px);
+      padding: clamp(16px, 2.8vw, 28px) clamp(20px, 5vw, 54px) clamp(18px, 3.2vw, 38px);
       font-size: var(--cue-size);
       font-weight: 650;
       line-height: 1.62;
@@ -259,6 +285,14 @@
       color: #fff;
     }
 
+    .next-context {
+      display: block;
+      margin-top: 0.15em;
+      font-size: 0.68em;
+      font-weight: 700;
+      opacity: 0.82;
+    }
+
     .nav-button:disabled { opacity: 0.34; cursor: default; }
 
     .progress {
@@ -327,7 +361,10 @@
 
     <main class="stage" id="stage">
       <section class="card" aria-live="polite">
-        <div class="card-heading" id="cardHeading">이벤트관리시스템 발표 대본</div>
+        <div class="card-heading">
+          <span id="cardHeading">이벤트관리시스템 발표 대본</span>
+          <span class="context-badge" id="viewContext">현재 화면 확인 중</span>
+        </div>
         <div class="card-body" id="cardBody"><div class="loading">대본을 불러오는 중입니다.</div></div>
       </section>
     </main>
@@ -343,6 +380,7 @@
   <script>
     const body = document.querySelector('#cardBody');
     const heading = document.querySelector('#cardHeading');
+    const contextBadge = document.querySelector('#viewContext');
     const sectionName = document.querySelector('#sectionName');
     const cardCount = document.querySelector('#cardCount');
     const progressBar = document.querySelector('#progressBar');
@@ -394,6 +432,7 @@
         const canMerge = previous
           && previous.major === card.major
           && previous.title === card.title
+          && previous.viewContext === card.viewContext
           && !startsWithStageDirection
           && !startsWithPptPage
           && combinedParagraphs <= 5
@@ -416,10 +455,22 @@
       let minor = '발표 시작';
       let paragraphs = [];
       let characterCount = 0;
+      let viewContext = 'PPT · 직접 발표';
+
+      const stageContexts = new Map([
+        ['(PPT로 이동 - 여긴 직접 발표)', 'PPT · 직접 발표'],
+        ['(이벤트관리시스템으로 이동)', '이벤트관리시스템 · 오류상황판'],
+        ['(피피티로 이동)', 'PPT'],
+        ['(다시 PPT로)', 'PPT'],
+        ['(다시 이벤트관리시스템으로)', '이벤트관리시스템 · 오류상황판'],
+        ['(결재자 계정으로 접속)', '이벤트관리시스템 · 결재자 계정'],
+        ['(이벤트 조회화면 설명)', '이벤트관리시스템 · 이벤트 조회'],
+        ['(모드 설정)', '이벤트관리시스템 · 오류상황판']
+      ]);
 
       const flush = () => {
         if (!paragraphs.length) return;
-        result.push({ major, title: minor || major, paragraphs: [...paragraphs] });
+        result.push({ major, title: minor || major, viewContext, paragraphs: [...paragraphs] });
         paragraphs = [];
         characterCount = 0;
       };
@@ -435,11 +486,20 @@
           continue;
         }
 
+        const stageContext = stageContexts.get(line);
+        if (stageContext) {
+          if (paragraphs.length) flush();
+          viewContext = stageContext;
+          paragraphs.push(line);
+          continue;
+        }
+
         const pptMarker = line.match(/^\(Ppt\s+\d+페이지\)$/i);
         if (pptMarker) {
           const hasOnlyStageDirections = paragraphs.length > 0
             && paragraphs.every((paragraph) => /^\(.*\)$/.test(paragraph));
           if (paragraphs.length && !hasOnlyStageDirections) flush();
+          viewContext = line.slice(1, -1).replace(/^Ppt/i, 'PPT');
           paragraphs.push(`::ppt::${line.slice(1, -1)}`);
           continue;
         }
@@ -505,6 +565,8 @@
 
       sectionName.textContent = card.major;
       heading.textContent = card.title;
+      contextBadge.textContent = card.viewContext;
+      contextBadge.dataset.mode = card.viewContext.startsWith('PPT') ? 'ppt' : 'system';
       body.innerHTML = card.paragraphs.map((paragraph) => {
         if (paragraph.startsWith('::pause::')) {
           return `<div class="pause-note">⏸ 시연 · ${escapeHtml(paragraph.slice(9))}</div>`;
@@ -522,7 +584,18 @@
       progressBar.style.width = `${((index + 1) / cards.length) * 100}%`;
       previousButton.disabled = index === 0;
       nextButton.disabled = index === cards.length - 1;
-      nextButton.textContent = index === cards.length - 1 ? '마지막 카드' : '다음 →';
+      const nextCard = cards[index + 1];
+      const nextContextChanges = nextCard && nextCard.viewContext !== card.viewContext;
+      if (!nextCard) {
+        nextButton.textContent = '마지막 카드';
+        nextButton.removeAttribute('aria-label');
+      } else if (nextContextChanges) {
+        nextButton.innerHTML = `다음 →<span class="next-context">${escapeHtml(nextCard.viewContext)}</span>`;
+        nextButton.setAttribute('aria-label', `다음: ${nextCard.viewContext}`);
+      } else {
+        nextButton.textContent = '다음 →';
+        nextButton.setAttribute('aria-label', '다음');
+      }
       localStorage.setItem(storageKey, String(index));
       document.title = `${index + 1}/${cards.length} · ${card.title}`;
       fitCardContent();
@@ -547,7 +620,7 @@
 
         while (
           fittedSize > 18 &&
-          (body.scrollHeight > body.clientHeight + 2 || body.scrollWidth > body.clientWidth + 2)
+          (body.scrollHeight > body.clientHeight || body.scrollWidth > body.clientWidth)
         ) {
           fittedSize -= 1;
           root.style.setProperty('--cue-size', `${fittedSize}px`);
