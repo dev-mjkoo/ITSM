@@ -215,6 +215,23 @@
       letter-spacing: 0;
     }
 
+    .ppt-note {
+      display: flex;
+      align-items: center;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0.05em 0 0.15em;
+      padding: 0.42em 0.7em;
+      border: 1px solid rgba(183, 128, 255, 0.5);
+      border-radius: 11px;
+      background: rgba(152, 85, 255, 0.16);
+      color: #d1a9ff;
+      font-size: 0.64em;
+      font-weight: 900;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
     .controls {
       min-height: 68px;
       display: grid;
@@ -369,6 +386,7 @@
       for (const card of source) {
         const previous = merged.at(-1);
         const startsWithStageDirection = card.paragraphs.some((paragraph) => /^\(.*\)$/.test(paragraph));
+        const startsWithPptPage = card.paragraphs.some((paragraph) => paragraph.startsWith('::ppt::'));
         const combinedParagraphs = previous ? previous.paragraphs.length + card.paragraphs.length : 0;
         const combinedCharacters = previous
           ? [...previous.paragraphs, ...card.paragraphs].reduce((sum, paragraph) => sum + plainText(paragraph).length, 0)
@@ -377,6 +395,7 @@
           && previous.major === card.major
           && previous.title === card.title
           && !startsWithStageDirection
+          && !startsWithPptPage
           && combinedParagraphs <= 5
           && combinedCharacters <= 620;
 
@@ -413,6 +432,15 @@
 
         if (line === '<!-- cue -->') {
           flush();
+          continue;
+        }
+
+        const pptMarker = line.match(/^\(Ppt\s+\d+페이지\)$/i);
+        if (pptMarker) {
+          const hasOnlyStageDirections = paragraphs.length > 0
+            && paragraphs.every((paragraph) => /^\(.*\)$/.test(paragraph));
+          if (paragraphs.length && !hasOnlyStageDirections) flush();
+          paragraphs.push(`::ppt::${line.slice(1, -1)}`);
           continue;
         }
 
@@ -480,6 +508,9 @@
       body.innerHTML = card.paragraphs.map((paragraph) => {
         if (paragraph.startsWith('::pause::')) {
           return `<div class="pause-note">⏸ 시연 · ${escapeHtml(paragraph.slice(9))}</div>`;
+        }
+        if (paragraph.startsWith('::ppt::')) {
+          return `<div class="ppt-note">${escapeHtml(paragraph.slice(7))}</div>`;
         }
         if (/^\(.*\)$/.test(paragraph)) {
           return `<div class="stage-note">${escapeHtml(paragraph)}</div>`;
