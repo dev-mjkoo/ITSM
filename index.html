@@ -7737,6 +7737,15 @@
         ]
       },
       {
+        title: "형상 및 담당 정보",
+        fields: [
+          { label: "형상관리 최종이행일시", key: "lastDeployedAt", code: true },
+          { label: "최종이행자", key: "lastActor" },
+          { label: "파트명", key: "partName" },
+          { label: "담당자", key: "owner" }
+        ]
+      },
+      {
         title: "발생 시스템 정보",
         fields: [
           { label: "호스트명", key: "hostName", code: true },
@@ -7751,15 +7760,6 @@
           { label: "시스템일자", key: "systemDate", code: true },
           { label: "전문 전송일시", key: "telegramSentAt", code: true },
           { label: "로깅 시각", key: "loggingTime", code: true }
-        ]
-      },
-      {
-        title: "형상 및 담당 정보",
-        fields: [
-          { label: "형상관리 최종이행일시", key: "lastDeployedAt", code: true },
-          { label: "최종이행자", key: "lastActor" },
-          { label: "파트명", key: "partName" },
-          { label: "담당자", key: "owner" }
         ]
       }
     ];

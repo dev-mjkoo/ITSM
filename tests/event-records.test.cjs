@@ -34,7 +34,7 @@ const html=fs.readFileSync('index.html','utf8');
 const sectionStart=html.indexOf('const detailSections = [');
 const sectionEnd=html.indexOf('const eventDetailSections = [',sectionStart);
 const detailSectionSource=html.slice(sectionStart,sectionEnd);
-const expectedSections=['오류 정보','거래 정보','발생 시스템 정보','발생 일시','형상 및 담당 정보'];
-const expectedFields=['에러코드','AI 여부','에러메시지','에러메시지 상세내용','에러발생정보','에러코드 설정 위치','거래코드','거래명','거래기번','글로벌 ID','화면 ID','서비스명','채널','거래점번호','조작자 행원번호','호스트명','IP 주소','PID','영업일자','시스템일자','전문 전송일시','로깅 시각','형상관리 최종이행일시','최종이행자','파트명','담당자'];
+const expectedSections=['오류 정보','거래 정보','형상 및 담당 정보','발생 시스템 정보','발생 일시'];
+const expectedFields=['에러코드','AI 여부','에러메시지','에러메시지 상세내용','에러발생정보','에러코드 설정 위치','거래코드','거래명','거래기번','글로벌 ID','화면 ID','서비스명','채널','거래점번호','조작자 행원번호','형상관리 최종이행일시','최종이행자','파트명','담당자','호스트명','IP 주소','PID','영업일자','시스템일자','전문 전송일시','로깅 시각'];
 for(const values of [expectedSections,expectedFields]){let cursor=-1;for(const value of values){const next=detailSectionSource.indexOf(`\"${value}\"`,cursor+1);assert.ok(next>cursor,`${value} should appear in requested order`);cursor=next;}}
 console.log('PASS: diverse grouping, normalized patterns, shared raw identity, isolated persistence, reload, bulk approval, storage failure');
