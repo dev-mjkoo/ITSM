@@ -3737,49 +3737,25 @@
 
     #detail-modal .detail-section h3 {
       margin-bottom: 16px;
-      padding: 0 0 10px;
+      padding: 10px 12px;
       border: 0;
-      border-bottom: 1px solid #e5e7eb;
+      border-radius: 5px;
+      background: #f3f5f8;
       color: #111827;
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    #detail-modal .detail-section + .detail-section {
-      margin-top: 8px;
-    }
-
-    #detail-modal .detail-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px 28px;
+      font-weight: 800;
     }
 
     #detail-modal .detail-field dt {
-      margin-bottom: 6px;
-      color: #64748b;
-      font-size: 12px;
-      font-weight: 500;
+      color: #526173;
+      font-weight: 600;
     }
 
     #detail-modal .detail-field dd {
-      min-height: 0;
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      color: #1f2937;
-      font-size: 14px;
-      font-weight: 500;
-      line-height: 1.5;
-      box-shadow: none;
-    }
-
-    #detail-modal .detail-field.is-full dd {
-      padding: 11px 13px;
-      border: 0;
-      border-radius: 6px;
-      background: #f8fafc;
+      border-color: #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
       font-weight: 400;
+      box-shadow: inset 0 1px 0 rgba(15, 23, 42, 0.03);
     }
 
     #detail-modal .detail-readonly-textarea {
@@ -3788,7 +3764,7 @@
     }
 
     #detail-modal .detail-field.is-code dd {
-      color: #1f2937;
+      color: #0b3f76;
       font-weight: 500;
     }
 
@@ -4376,7 +4352,7 @@
     }
 
     body.is-dark-mode #detail-modal .detail-section h3 {
-      border-bottom-color: #364153;
+      background: #202a38;
       color: #f0f6fc;
     }
 
@@ -4385,15 +4361,10 @@
     }
 
     body.is-dark-mode #detail-modal .detail-field dd {
-      border: 0;
-      background: transparent;
+      border-color: #3b4658;
+      background: #0f1622;
       color: #f0f6fc;
-      box-shadow: none;
-    }
-
-    body.is-dark-mode #detail-modal .detail-field.is-full dd {
-      border: 0;
-      background: #111927;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
     }
 
     body.is-dark-mode #detail-modal .detail-readonly-textarea {
@@ -4401,7 +4372,7 @@
     }
 
     body.is-dark-mode #detail-modal .detail-field.is-code dd {
-      color: #f0f6fc;
+      color: #b6d4ff;
     }
 
     body.is-dark-mode .action-field input[readonly] {
@@ -5278,7 +5249,6 @@
         left: 16px;
       }
 
-      #detail-modal .detail-grid,
       .detail-grid,
       .event-search-grid,
       .action-form-grid {
