@@ -3736,22 +3736,50 @@
     }
 
     #detail-modal .detail-section h3 {
-      border-bottom-color: #c7d2e1;
+      margin-bottom: 16px;
+      padding: 0 0 10px;
+      border: 0;
+      border-bottom: 1px solid #e5e7eb;
       color: #111827;
-      font-weight: 800;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    #detail-modal .detail-section + .detail-section {
+      margin-top: 8px;
+    }
+
+    #detail-modal .detail-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 28px;
     }
 
     #detail-modal .detail-field dt {
-      color: #526173;
-      font-weight: 600;
+      margin-bottom: 6px;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 500;
     }
 
     #detail-modal .detail-field dd {
-      border-color: #cbd5e1;
-      background: #ffffff;
-      color: #0f172a;
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #1f2937;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.5;
+      box-shadow: none;
+    }
+
+    #detail-modal .detail-field.is-full dd {
+      padding: 11px 13px;
+      border: 0;
+      border-radius: 6px;
+      background: #f8fafc;
       font-weight: 400;
-      box-shadow: inset 0 1px 0 rgba(15, 23, 42, 0.03);
     }
 
     #detail-modal .detail-readonly-textarea {
@@ -3760,7 +3788,7 @@
     }
 
     #detail-modal .detail-field.is-code dd {
-      color: #0b3f76;
+      color: #1f2937;
       font-weight: 500;
     }
 
@@ -4348,7 +4376,7 @@
     }
 
     body.is-dark-mode #detail-modal .detail-section h3 {
-      border-bottom-color: #3b4658;
+      border-bottom-color: #364153;
       color: #f0f6fc;
     }
 
@@ -4357,10 +4385,15 @@
     }
 
     body.is-dark-mode #detail-modal .detail-field dd {
-      border-color: #3b4658;
-      background: #0f1622;
+      border: 0;
+      background: transparent;
       color: #f0f6fc;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+      box-shadow: none;
+    }
+
+    body.is-dark-mode #detail-modal .detail-field.is-full dd {
+      border: 0;
+      background: #111927;
     }
 
     body.is-dark-mode #detail-modal .detail-readonly-textarea {
@@ -4368,7 +4401,7 @@
     }
 
     body.is-dark-mode #detail-modal .detail-field.is-code dd {
-      color: #b6d4ff;
+      color: #f0f6fc;
     }
 
     body.is-dark-mode .action-field input[readonly] {
@@ -5245,6 +5278,7 @@
         left: 16px;
       }
 
+      #detail-modal .detail-grid,
       .detail-grid,
       .event-search-grid,
       .action-form-grid {
@@ -7724,16 +7758,16 @@
       {
         title: "거래 정보",
         fields: [
+          { label: "서비스명", key: "serviceName", code: true },
           { label: "거래코드", key: "transactionCode", code: true },
           { label: "거래명", key: "transactionName" },
-          { label: "AI 여부", key: "aiYn" },
-          { label: "거래기번", key: "terminalNumber", code: true },
-          { label: "글로벌 ID", key: "globalId", code: true },
-          { label: "화면 ID", key: "screenId", code: true },
-          { label: "서비스명", key: "serviceName", code: true },
           { label: "채널", key: "channel", code: true },
+          { label: "글로벌 ID", key: "globalId", code: true },
           { label: "거래점번호", key: "storeNumber", code: true },
-          { label: "조작자 행원번호", key: "operatorEmployee", code: true }
+          { label: "거래기번", key: "terminalNumber", code: true },
+          { label: "조작자 행원번호", key: "operatorEmployee", code: true },
+          { label: "화면 ID", key: "screenId", code: true },
+          { label: "AI 여부", key: "aiYn" }
         ]
       },
       {
