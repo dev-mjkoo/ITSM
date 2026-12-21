@@ -14,6 +14,8 @@ for(const r of rows) {const key=JSON.stringify([r.occurredAt.slice(0,10),r.trans
 assert.equal(rows.length,94); assert.equal(grouped.size,11);
 assert.equal(new Set(rows.map(r=>r.rawId)).size,94);
 assert.equal(new Set(rows.map(r=>r.globalId)).size,94);
+assert.ok(rows.every(r=>['Y','N'].includes(r.aiYn)));
+assert.ok(rows.every(r=>/^10\.42\.\d+\.\d+$/.test(r.ipAddress)));
 const today=app.window.ERROR_BOARD_ROWS;
 assert.equal(today.length,28);
 assert.ok(today.every(r=>!r.batchGroupId && rows.includes(r)));
@@ -28,4 +30,11 @@ assert.equal(rows.find(r=>r.rawId===raw.rawId).actionContent,'test raw only');as
 const restored=setup().window.EVENT_SEARCH_ROWS.find(r=>r.rawId===raw.rawId);assert.equal(restored.actionContent,'test raw only');
 app.window.EventRecordStore.save(previous.slice(0,3),{status:'결재요청'});assert.ok(previous.slice(0,3).every(r=>r.status==='결재요청'));assert.equal(previous[3].status,'미조치');
 app.localStorage.setItem=()=>{throw Error('quota')};assert.throws(()=>app.window.EventRecordStore.save([sibling],{status:'결재요청'}));assert.notEqual(sibling.status,'결재요청');
+const html=fs.readFileSync('index.html','utf8');
+const sectionStart=html.indexOf('const detailSections = [');
+const sectionEnd=html.indexOf('const eventDetailSections = [',sectionStart);
+const detailSectionSource=html.slice(sectionStart,sectionEnd);
+const expectedSections=['오류 정보','거래 정보','발생 시스템 정보','발생 일시','형상 및 담당 정보'];
+const expectedFields=['에러코드','AI 여부','에러메시지','에러메시지 상세내용','에러발생정보','에러코드 설정 위치','거래코드','거래명','거래기번','글로벌 ID','화면 ID','서비스명','채널','거래점번호','조작자 행원번호','호스트명','IP 주소','PID','영업일자','시스템일자','전문 전송일시','로깅 시각','형상관리 최종이행일시','최종이행자','파트명','담당자'];
+for(const values of [expectedSections,expectedFields]){let cursor=-1;for(const value of values){const next=detailSectionSource.indexOf(`\"${value}\"`,cursor+1);assert.ok(next>cursor,`${value} should appear in requested order`);cursor=next;}}
 console.log('PASS: diverse grouping, normalized patterns, shared raw identity, isolated persistence, reload, bulk approval, storage failure');

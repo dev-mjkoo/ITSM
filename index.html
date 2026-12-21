@@ -7712,12 +7712,14 @@
 
     const detailSections = [
       {
-        title: "오류 요약",
+        title: "오류 정보",
         fields: [
-          { label: "호스트명", key: "hostName", code: true },
           { label: "에러코드", key: "errorCode", code: true },
+          { label: "AI 여부", key: "aiYn" },
           { label: "에러메시지", key: "errorMessage", wide: true },
-          { label: "에러메시지상세내용", key: "errorMessageDetail", full: true }
+          { label: "에러메시지 상세내용", key: "errorMessageDetail", full: true },
+          { label: "에러발생정보", key: "errorOccurrenceInfo", full: true },
+          { label: "에러코드 설정 위치", key: "errorCodeLocation", full: true, code: true }
         ]
       },
       {
@@ -7725,35 +7727,39 @@
         fields: [
           { label: "거래코드", key: "transactionCode", code: true },
           { label: "거래명", key: "transactionName" },
-          { label: "화면 ID", key: "screenId", code: true },
-          { label: "글로벌 ID", key: "globalId", code: true },
-          { label: "서비스명", key: "serviceName", code: true },
-          { label: "거래점번호", key: "storeNumber", code: true },
           { label: "거래기번", key: "terminalNumber", code: true },
-          { label: "채널유형", key: "channelType", code: true }
+          { label: "글로벌 ID", key: "globalId", code: true },
+          { label: "화면 ID", key: "screenId", code: true },
+          { label: "서비스명", key: "serviceName", code: true },
+          { label: "채널", key: "channel", code: true },
+          { label: "거래점번호", key: "storeNumber", code: true },
+          { label: "조작자 행원번호", key: "operatorEmployee", code: true }
         ]
       },
       {
-        title: "일시 및 전문",
+        title: "발생 시스템 정보",
         fields: [
-          { label: "형상관리 최종이행일자", key: "deployDate", code: true },
-          { label: "형상관리 최종이행시간", key: "deployTime", code: true },
+          { label: "호스트명", key: "hostName", code: true },
+          { label: "IP 주소", key: "ipAddress", code: true },
+          { label: "PID", key: "pid", code: true }
+        ]
+      },
+      {
+        title: "발생 일시",
+        fields: [
           { label: "영업일자", key: "businessDate", code: true },
           { label: "시스템일자", key: "systemDate", code: true },
-          { label: "전문전송일시", key: "telegramSentAt", code: true },
-          { label: "로깅시각", key: "loggingTime", code: true }
+          { label: "전문 전송일시", key: "telegramSentAt", code: true },
+          { label: "로깅 시각", key: "loggingTime", code: true }
         ]
       },
       {
-        title: "운영 정보",
+        title: "형상 및 담당 정보",
         fields: [
-          { label: "PID", key: "pid", code: true },
-          { label: "조작자행원번호", key: "operatorEmployee", code: true },
-          { label: "파트명", key: "partName" },
+          { label: "형상관리 최종이행일시", key: "lastDeployedAt", code: true },
           { label: "최종이행자", key: "lastActor" },
-          { label: "담당자", key: "owner" },
-          { label: "에러코드 설정위치", key: "errorCodeLocation", wide: true, code: true },
-          { label: "에러발생정보", key: "errorOccurrenceInfo", full: true }
+          { label: "파트명", key: "partName" },
+          { label: "담당자", key: "owner" }
         ]
       }
     ];
@@ -7881,22 +7887,23 @@
 
       return {
         hostName: row.hostName,
+        ipAddress: row.ipAddress || `10.42.${Math.floor(row.no / 254)}.${(row.no % 254) + 1}`,
         errorCode: row.errorCode,
+        aiYn: row.aiYn || "N",
         errorMessage: row.errorMessage,
         errorMessageDetail: row.errorDetailMessage || errorDetailMessages[row.errorCode] || row.errorMessage,
         transactionCode: row.transactionCode,
         transactionName: row.transactionName,
         screenId: getScreenId(row),
         globalId: row.globalId || getGlobalId(row, businessDate, compactTime),
-        deployDate: dateText,
-        deployTime: getDeployTime(row),
+        lastDeployedAt: row.recentAppliedAt || `${dateText} ${getDeployTime(row)}`,
         pid: row.pid,
         businessDate,
         systemDate: businessDate,
         serviceName,
         storeNumber: row.store,
         terminalNumber: String(8100 + row.no),
-        channelType: row.channelType,
+        channel: row.channel || row.channelType,
         telegramSentAt: `${businessDate}${compactTime}${row.no % 10}`,
         operatorEmployee: "20100061(구민준)",
         loggingTime: `${compactTime}${String(40000 + row.no * 277).slice(-5)}`,
